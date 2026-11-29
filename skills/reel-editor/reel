@@ -1,0 +1,9 @@
+#!/bin/zsh
+# reel transcribe|render|check|review|notes|vocab ... : thin launcher for the reel editor scripts
+DIR="${0:A:h}"
+cmd="$1"; shift
+[ "$cmd" = studio ] && cmd=review
+case "$cmd" in
+  transcribe|render|check|review|notes|vocab|mistakes|precut|cutcheck|overlapcheck) exec "$DIR/.venv/bin/python" "$DIR/scripts/$cmd.py" "$@" ;;
+  *) echo "usage: reel transcribe <video> [more clips...] [--into joined.mp4] [--audio mic.wav] | render <edl.json> [--draft] [--safe] | check <edl.json> | review|studio <edl.json> | notes <edl.json> [--clear] | vocab | mistakes <_reel> | cutcheck <_reel> | overlapcheck <_reel>"; exit 1 ;;
+esac

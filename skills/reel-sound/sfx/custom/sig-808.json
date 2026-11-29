@@ -1,0 +1,8 @@
+{"name": "sig-808", "description": "the creator signature: deep 808 drop on C#, gliding down an octave, with a click and phone-audible harmonics",
+ "duration": 1.6,
+ "layers": [
+  {"type": "sine", "freq": 69.3, "freq_end": 34.65, "start": 0.0, "dur": 1.6, "attack": 0.002, "decay": 2.2, "gain": 1.0},
+  {"type": "triangle", "freq": 138.6, "freq_end": 69.3, "start": 0.0, "dur": 1.2, "attack": 0.002, "decay": 3.5, "gain": 0.35, "lowpass": 900},
+  {"type": "square", "freq": 69.3, "freq_end": 40, "start": 0.0, "dur": 0.5, "attack": 0.001, "decay": 9, "gain": 0.12, "lowpass": 1200},
+  {"type": "noise", "start": 0.0, "dur": 0.02, "attack": 0.0005, "decay": 300, "gain": 0.5, "highpass": 1500, "lowpass": 7000}
+ ]}

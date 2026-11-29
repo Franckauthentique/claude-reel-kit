@@ -1,0 +1,648 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* Reel stage: 1080x1920, transparent. Everything here is drawn OVER the speaker video.
+   Geometry below must match LAYOUT in render.py (the speaker boxes are cut by ffmpeg). */
+@font-face { font-family: "Montserrat"; src: url("__FONTS__/Montserrat-Variable.ttf") format("truetype"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: "Montserrat"; src: url("__FONTS__/Montserrat-Italic-Variable.ttf") format("truetype"); font-weight: 100 900; font-style: italic; }
+:root {
+  --ink: #0d0d0f; --paper: #ffffff; --muted: rgba(255,255,255,.72);
+  --accent: #ffd60a; --accent2: #30d158; --danger: #ff453a; --blue: #0a84ff;
+  --sans: "Montserrat", -apple-system, sans-serif;
+  --serif: "Montserrat", -apple-system, sans-serif;
+  --mono: "Montserrat", -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; background: transparent; overflow: hidden;
+  font-family: var(--sans); color: var(--paper); -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; inset: 0; }
+.beat { position: absolute; inset: 0; display: none; }
+
+/* layout frames */
+.frame { position: absolute; overflow: hidden; }
+.layout-card .frame { left: 240px; top: 230px; width: 600px; height: 1066px; border-radius: 64px;
+  background: #0b0b0c; box-shadow: 0 0 0 10px #1c1c1e, 0 40px 120px rgba(0,0,0,.55);
+  animation: frameIn .38s cubic-bezier(.2,.9,.25,1.15) both; }
+.layout-split .frame { left: 40px; top: 130px; width: 1000px; height: 860px; border-radius: 44px;
+  background: #0b0b0c; box-shadow: 0 30px 90px rgba(0,0,0,.45);
+  animation: frameDrop .34s cubic-bezier(.2,.9,.25,1.1) both; }
+.layout-split .speaker-ring { position: absolute; left: 40px; top: 1030px; width: 1000px; height: 780px;
+  border-radius: 44px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); }
+.layout-broll .frame { inset: 0; background: #0b0b0c; animation: fadeIn .2s both; }
+.layout-full .frame { inset: 0; }
+
+/* building blocks for beat HTML */
+.fill { position: absolute; inset: 0; }
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.shot { width: 100%; height: 100%; object-fit: cover; display: block; }
+.contain { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pad { padding: 56px; }
+.headline { font-weight: 800; font-size: 96px; line-height: .98; letter-spacing: -.03em; }
+.title { font-weight: 700; font-size: 64px; line-height: 1.05; letter-spacing: -.02em; }
+.body { font-weight: 500; font-size: 40px; line-height: 1.3; color: var(--muted); }
+.kicker { font-family: var(--mono); font-size: 30px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.serif { font-family: var(--serif); font-style: italic; font-weight: 600; letter-spacing: -.01em; }
+.mono { font-family: var(--mono); }
+.accent { color: var(--accent); } .green { color: var(--accent2); } .red { color: var(--danger); } .blue { color: var(--blue); }
+.pill { display: inline-flex; align-items: center; gap: 14px; padding: 16px 30px; border-radius: 999px;
+  background: rgba(30,30,32,.78); backdrop-filter: blur(20px); font-weight: 600; font-size: 32px; }
+.ui-card { background: rgba(28,28,30,.92); border-radius: 36px; padding: 40px 44px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(255,255,255,.08); }
+.ui-card.light { background: #fff; color: var(--ink); }
+.stat { font-weight: 800; font-size: 150px; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.label { font-size: 34px; font-weight: 600; color: var(--muted); margin-top: 10px; }
+.row { display: flex; gap: 24px; align-items: center; } .col { display: flex; flex-direction: column; gap: 24px; }
+.at-top { position: absolute; left: 0; right: 0; top: 220px; display: flex; justify-content: center; }
+.at-mid { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; justify-content: center; }
+.at-low { position: absolute; left: 0; right: 0; bottom: 520px; display: flex; justify-content: center; }
+
+/* motion vocabulary (time 0 = the beat's start). Delay with .d1-.d8 (0.1 s steps). */
+.a-pop   { animation: pop .42s cubic-bezier(.2,.9,.25,1.35) both; }
+.a-up    { animation: up .45s cubic-bezier(.2,.9,.3,1) both; }
+.a-down  { animation: down .45s cubic-bezier(.2,.9,.3,1) both; }
+.a-left  { animation: left .45s cubic-bezier(.2,.9,.3,1) both; }
+.a-right { animation: right .45s cubic-bezier(.2,.9,.3,1) both; }
+.a-fade  { animation: fadeIn .35s ease both; }
+.a-zoom  { animation: kenburns 6s linear both; }
+.a-shake { animation: shake .5s ease both; }
+.a-wipe  { animation: wipe .55s cubic-bezier(.6,0,.2,1) both; }
+.a-scope { animation: scope 1.4s cubic-bezier(.3,0,.2,1) both; }
+.d1 { animation-delay: .1s } .d2 { animation-delay: .2s } .d3 { animation-delay: .3s } .d4 { animation-delay: .4s }
+.d5 { animation-delay: .5s } .d6 { animation-delay: .6s } .d7 { animation-delay: .7s } .d8 { animation-delay: .8s }
+@keyframes frameIn { from { transform: translateY(80px) scale(.86); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes frameDrop { from { transform: translateY(-60px) scale(.94); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pop { from { transform: scale(.4); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes up { from { transform: translateY(70px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes down { from { transform: translateY(-70px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes left { from { transform: translateX(120px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes right { from { transform: translateX(-120px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes kenburns { from { transform: scale(1) } to { transform: scale(1.12) } }
+@keyframes shake { 0%,100% { transform: none } 20% { transform: translateX(-14px) rotate(-1.5deg) } 40% { transform: translateX(12px) rotate(1deg) } 60% { transform: translateX(-8px) } 80% { transform: translateX(5px) } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes scope { from { transform: scale(2.2); opacity: 0 } 40% { opacity: 1 } to { transform: none; opacity: 1 } }
+
+/* captions */
+#cap { position: absolute; left: 60px; right: 60px; display: flex; justify-content: center; flex-wrap: wrap;
+  gap: 0 22px; text-align: center; transform-origin: 50% 50%; }
+#cap .w { font-weight: 800; font-size: 84px; line-height: 1.08; letter-spacing: -.02em; color: #fff;
+  }
+#cap .w.now { color: var(--accent); }
+#cap .w.emph { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 96px; }
+#cap.mono .w { font-family: var(--mono); font-weight: 700; font-size: 54px; text-transform: uppercase;
+  background: rgba(0,0,0,.72); padding: 6px 14px; }
+#cap.mono .w.now { color: #fff; background: #000; }
+#badge { position: absolute; left: 0; right: 0; top: 96px; display: none; justify-content: center; }
+
+/* ---------- editorial palette + type ---------- */
+:root { --forest: #1d3a2a; --forest2: #26493a; --ivory: #f3eee2; --gold: #d4b26a; --ink2: #1b1a17;
+  --didot: "Montserrat", -apple-system, sans-serif; --book: "Montserrat", -apple-system, sans-serif;
+  --type: "Montserrat", -apple-system, sans-serif; }
+.didot { font-family: var(--didot); font-weight: 600; letter-spacing: -.01em; }
+.book { font-family: var(--book); }
+.typewriter { font-family: var(--type); }
+.gold { color: var(--gold); } .ivory { color: var(--ivory); } .forest { color: var(--forest); }
+.bg-forest { background: var(--forest); } .bg-ivory { background: var(--ivory); color: var(--ink2); }
+.display { font-family: var(--didot); font-size: 190px; line-height: .86; letter-spacing: -.02em; text-transform: uppercase; }
+.ornate { position: absolute; inset: 70px; border: 2px solid rgba(243,238,226,.55); }
+.ornate::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(243,238,226,.3); }
+.ticket { background: var(--ivory); color: var(--ink2); font-family: var(--type); padding: 26px 34px 30px; width: 600px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.35); clip-path: polygon(0 0,100% 0,100% calc(100% - 10px),97% 100%,94% calc(100% - 10px),91% 100%,88% calc(100% - 10px),85% 100%,82% calc(100% - 10px),79% 100%,76% calc(100% - 10px),73% 100%,70% calc(100% - 10px),67% 100%,64% calc(100% - 10px),61% 100%,58% calc(100% - 10px),55% 100%,52% calc(100% - 10px),49% 100%,46% calc(100% - 10px),43% 100%,40% calc(100% - 10px),37% 100%,34% calc(100% - 10px),31% 100%,28% calc(100% - 10px),25% 100%,22% calc(100% - 10px),19% 100%,16% calc(100% - 10px),13% 100%,10% calc(100% - 10px),7% 100%,4% calc(100% - 10px),0 100%); }
+.ticket .t-head { display: flex; justify-content: space-between; font-size: 22px; letter-spacing: .14em; border-bottom: 2px dashed rgba(0,0,0,.35); padding-bottom: 12px; margin-bottom: 16px; }
+.ticket .t-body { font-size: 40px; line-height: 1.2; text-transform: uppercase; }
+
+/* ---------- liquid glass ----------
+   Real refraction: in glass mode the speaker frame is IN the page, so backdrop-filter bends actual video. */
+.glass { position: relative; isolation: isolate; border-radius: 44px; overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,255,255,.20), rgba(255,255,255,.04) 55%, rgba(255,255,255,.10));
+  backdrop-filter: url(#liquid) blur(10px) saturate(1.9) brightness(1.08);
+  -webkit-backdrop-filter: blur(10px) saturate(1.9) brightness(1.08);
+  box-shadow: inset 2px 2px 1px rgba(255,255,255,.65), inset -2px -2px 1px rgba(255,255,255,.22),
+    inset 0 0 40px rgba(255,255,255,.10), 0 22px 60px rgba(0,0,0,.28); }
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(120% 70% at 18% 0%, rgba(255,255,255,.45), transparent 46%),
+              radial-gradient(90% 60% at 100% 100%, rgba(255,255,255,.16), transparent 50%); }
+.glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.38) 45%, transparent 60%);
+  transform: translateX(var(--sheen, -120%)); }
+.glass.tint-forest { background: linear-gradient(135deg, rgba(29,58,42,.62), rgba(29,58,42,.38)); }
+.glass.tint-ivory { background: linear-gradient(135deg, rgba(243,238,226,.62), rgba(243,238,226,.34)); color: var(--ink2); }
+.glass.dark { background: linear-gradient(135deg, rgba(10,10,12,.62), rgba(10,10,12,.44)); }
+.glass-pill { border-radius: 999px; padding: 20px 40px; }
+.glass-pad { padding: 44px 50px; }
+.lens { position: absolute; width: 360px; height: 360px; border-radius: 50%;
+  backdrop-filter: url(#lens) saturate(1.4) brightness(1.06); -webkit-backdrop-filter: saturate(1.4);
+  box-shadow: inset 3px 3px 2px rgba(255,255,255,.7), inset -3px -3px 3px rgba(255,255,255,.25), 0 24px 60px rgba(0,0,0,.3); }
+.a-sheen { animation: sheen 1.6s cubic-bezier(.4,0,.2,1) .25s both; }
+.a-blob { animation: blob .7s cubic-bezier(.2,.9,.25,1.2) both; }
+.a-melt { animation: melt .6s cubic-bezier(.2,.9,.3,1) both; }
+.a-draw path, path.a-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .7s cubic-bezier(.6,0,.3,1) var(--delay, 0s) both; }
+@keyframes sheen { from { --sheen: -120%; } to { --sheen: 140%; } }
+@property --sheen { syntax: "<length-percentage>"; inherits: true; initial-value: -120%; }
+@keyframes blob { 0% { transform: scale(.2,.2); border-radius: 50%; opacity: 0 } 55% { transform: scale(1.06,.94); opacity: 1 } 75% { transform: scale(.97,1.03) } 100% { transform: none } }
+@keyframes melt { from { filter: blur(24px); transform: translateY(40px) scale(.96); opacity: 0 } to { filter: none; transform: none; opacity: 1 } }
+@keyframes draw { to { stroke-dashoffset: 0 } }
+
+/* kinetic text: bare words over the footage, one animation per word, synced with data-at (source time) */
+.kin { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .28em; text-align: center; }
+.kin > * { display: inline-block; }
+.k-rise  { animation: k-rise .38s cubic-bezier(.2,.9,.3,1) both; }
+.k-punch { animation: k-punch .5s cubic-bezier(.2,.9,.25,1.35) both; }
+.k-slide { animation: k-slide .42s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes k-rise { from { transform: translateY(.45em); opacity: 0; filter: blur(10px) } to { transform: none; opacity: 1; filter: none } }
+@keyframes k-punch { from { transform: scale(1.9); opacity: 0; filter: blur(14px) } 60% { opacity: 1; filter: none } to { transform: none; opacity: 1 } }
+@keyframes k-slide { from { transform: translateX(-.6em); opacity: 0 } to { transform: none; opacity: 1 } }
+/* text + sound pairings (reel-sound/pairings.md); sound cues proposes the paired sound for each */
+/* k-cycle: the word swaps font 5 times (0.12 s each), then settles in its own font at 0.6 s. Sound: quick clicks */
+.k-cycle { animation: k-cycle .6s steps(1, end) both, k-on .01s steps(1, end) both; }
+@keyframes k-on { from { opacity: 0 } to { opacity: 1 } }   /* hidden until its word: the first font must not show early */
+@keyframes k-cycle {
+  0%  { font-family: "Didot", serif; font-style: italic; font-weight: 700; letter-spacing: 0; }
+  20% { font-family: "Courier New", monospace; font-style: normal; font-weight: 700; letter-spacing: .04em; }
+  40% { font-family: "Futura", sans-serif; font-style: normal; font-weight: 500; letter-spacing: .2em; }
+  60% { font-family: "Impact", sans-serif; font-style: normal; font-weight: 400; letter-spacing: .02em; }
+  80% { font-family: "Georgia", serif; font-style: italic; font-weight: 700; letter-spacing: 0; }
+}
+/* k-flash: the word shows dim and grey, then flashes bright white at 0.35 s and keeps a soft glow. Sound: camera shutter */
+.k-flash { animation: k-flash .8s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes k-flash {
+  0%   { opacity: 0; color: #8d8d8d; text-shadow: none; transform: scale(.98); filter: none; }
+  6%   { opacity: .55; color: #8d8d8d; text-shadow: none; transform: scale(.98); filter: none; }
+  43%  { opacity: .55; color: #8d8d8d; text-shadow: none; transform: scale(.98); filter: none; }
+  44%  { opacity: 1; color: #fff; text-shadow: 0 0 30px #fff, 0 0 80px rgba(255,255,255,.85); transform: scale(1.06); filter: brightness(1.8); }
+  to   { opacity: 1; text-shadow: 0 0 22px rgba(255,255,255,.35); transform: none; filter: none; }
+}
+/* k-blur: the word slides in from the left with a motion-blur trail and lands at 0.35 s. Sound: whoosh */
+.k-blur { animation: k-blur .5s cubic-bezier(.16,.9,.3,1) both; }
+@keyframes k-blur {
+  from { opacity: 0; transform: translateX(-1.6em); filter: blur(12px);
+         text-shadow: -.45em 0 .25em color-mix(in srgb, currentColor 55%, transparent), -.9em 0 .4em color-mix(in srgb, currentColor 25%, transparent); }
+  70%  { opacity: 1; transform: translateX(.04em); filter: blur(0);
+         text-shadow: -.08em 0 .1em color-mix(in srgb, currentColor 20%, transparent), 0 0 0 transparent; }
+  to   { opacity: 1; transform: none; filter: none; text-shadow: 0 0 0 transparent, 0 0 0 transparent; }
+}
+
+/* glass + editorial captions */
+#cap.glass-cap { gap: 0 14px; }
+#cap.glass-cap .w { font-family: var(--book); font-weight: 600; font-size: 52px; color: var(--ivory); }
+#cap.glass-cap .w.now { color: var(--gold); }
+#cap.glass-cap .w.emph { font-family: var(--didot); font-style: italic; font-weight: 700; font-size: 56px; }
+#capbox { position: absolute; left: 50%; transform: translate(-50%,-50%); display: none; padding: 18px 36px; border-radius: 999px; }
+#bg { position: absolute; inset: 0; width: 1080px; height: 1920px; display: none; }
+/* ---------- pop layout (lab-v2): graphics full screen, his footage in a box, his cutout breaking out over it ---------- */
+.layout-pop .frame { inset: 0; }
+#popbox, #popwrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: none; transform-origin: 0 0; }
+#popwrap { filter: drop-shadow(0 16px 26px rgba(0,0,0,.55)); }
+#popfg { width: 1080px; height: 1920px; display: block; }
+
+/* ---------- popout layout: the camera pushes in on the speaker (render.py), a glass panel owns the top ---------- */
+.layout-popout .frame { left: 56px; right: 56px; top: 150px; height: 700px; overflow: visible; }
+
+/* ---------- transitions (per beat: "in" / "out"), chosen by meaning, not rotation ----------
+   push-up / push-left  next point          blur   drift / continues      zoom   punch into it
+   wipe                 reveal / compare    iris   focus on one thing     flash  act break (rare)
+   blocks               new section         (out) up | down | left | blur | zoom                       */
+@keyframes t-in-push-up   { from { transform: translateY(16%); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes t-in-push-left { from { transform: translateX(24%); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes t-in-blur      { from { filter: blur(22px); transform: scale(1.05); opacity: 0 } to { filter: none; transform: none; opacity: 1 } }
+@keyframes t-in-zoom      { from { filter: blur(10px); transform: scale(.78); opacity: 0 } to { filter: none; transform: none; opacity: 1 } }
+@keyframes t-in-wipe      { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes t-in-iris      { from { clip-path: circle(0% at 50% 42%) } to { clip-path: circle(140% at 50% 42%) } }
+@keyframes t-in-flash     { 0% { filter: brightness(3.2) } 100% { filter: none } }
+@keyframes t-in-blocks    { from { clip-path: inset(0 0 0 100%) } 55% { clip-path: inset(0 0 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes t-blocks-bar   { from { transform: translateX(-102%) } 45% { transform: translateX(0) } to { transform: translateX(102%) } }
+@keyframes t-out-up       { to { transform: translateY(-12%); filter: blur(12px); opacity: 0 } }
+@keyframes t-out-down     { to { transform: translateY(12%); filter: blur(12px); opacity: 0 } }
+@keyframes t-out-left     { to { transform: translateX(-22%); filter: blur(10px); opacity: 0 } }
+@keyframes t-out-blur     { to { filter: blur(20px); transform: scale(1.04); opacity: 0 } }
+@keyframes t-out-zoom     { to { transform: scale(1.35); filter: blur(10px); opacity: 0 } }
+.beat .t-bar { position: absolute; inset: 0; z-index: 50; pointer-events: none; transform: translateX(-102%); }
+
+/* ---------- text marks (any style): circle, underline, highlight, burst, strike ----------
+   <span class="mk-circle">3,7 %</span>  delay with style="--delay:.8s", colour with style="--mk:#ff453a" */
+.mk-circle, .mk-under, .mk-burst, .mk-strike, .mk-highlight { position: relative; display: inline-block; }
+.mk-svg { position: absolute; overflow: visible; pointer-events: none; }
+.mk-svg path { fill: none; stroke: var(--mk, var(--accent)); stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw .7s cubic-bezier(.6,0,.3,1) var(--delay, .4s) both; }
+.mk-circle > .mk-svg { left: -16%; top: -34%; width: 132%; height: 168%; }
+.mk-circle > .mk-svg path { stroke-width: 6; }
+.mk-under > .mk-svg { left: -3%; top: 86%; width: 106%; height: 32%; }
+.mk-under > .mk-svg path { stroke-width: 7; }
+.mk-strike > .mk-svg { left: -6%; top: 0; width: 112%; height: 100%; }
+.mk-strike > .mk-svg path { stroke-width: 7; animation-duration: .35s; }
+.mk-burst > .mk-svg { left: -40%; top: -60%; width: 180%; height: 220%; }
+.mk-burst > .mk-svg path { stroke-width: 5; animation-duration: .35s; }
+.mk-highlight { background: linear-gradient(var(--mk, rgba(212,178,106,.55)), var(--mk, rgba(212,178,106,.55))) no-repeat 0 88% / 0% 46%;
+  animation: mk-sweep .55s cubic-bezier(.6,0,.3,1) var(--delay, .4s) both; padding: 0 .08em; }
+@keyframes mk-sweep { to { background-size: 100% 46% } }
+
+/* ---------- Studio overlays (Oct 28 2026): text, stickers, shapes, images and effects placed by hand ----------
+   Each sits at its own x / y (its centre, in 1080x1920 px), scale, rotation and opacity; the stage moves it. */
+#ov { position: absolute; inset: 0; pointer-events: none; }
+#ov .ov { position: absolute; left: 0; top: 0; pointer-events: auto; transform-origin: 50% 50%; will-change: transform; }
+#ov .ov-text .ov-box { font-family: var(--sans); font-weight: 800; font-size: 88px; line-height: 1.04; letter-spacing: -.02em;
+  color: #fff; text-align: center; white-space: pre-wrap; max-width: 960px; }
+#ov .ovp-sub .ov-box { font-weight: 600; font-size: 52px; line-height: 1.15; letter-spacing: 0; }
+#ov .ovp-pill .ov-box { font-weight: 650; font-size: 46px; line-height: 1.1; letter-spacing: 0; padding: 20px 40px; border-radius: 999px;
+  background: rgba(14,14,16,.72); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); }
+#ov .ovp-tag .ov-box { font-weight: 750; font-size: 50px; letter-spacing: .02em; text-transform: uppercase; padding: 16px 34px;
+  border-radius: 18px; background: var(--forest, #1d3a2a); color: #fffdd0; }
+#ov .ovp-number .ov-box { font-weight: 850; font-size: 220px; line-height: .95; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+#ov .ovp-quote .ov-box { font-weight: 600; font-style: italic; font-size: 64px; line-height: 1.12; letter-spacing: -.01em; }
+#ov .ov-sticker { line-height: 0; }
+#ov .ov-image img { display: block; width: 100%; height: auto; }
+#ov .ov-shape svg { display: block; overflow: visible; }
+#ov .fx { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+.fx-vignette { background: radial-gradient(ellipse 75% 62% at 50% 46%, transparent 52%, rgba(0,0,0,.78)); }
+.fx-dim { background: rgba(0,0,0,.42); }
+.fx-letterbox::before, .fx-letterbox::after { content: ""; position: absolute; left: 0; right: 0; height: var(--bar, 170px); background: #000; }
+.fx-letterbox::before { top: 0; } .fx-letterbox::after { bottom: 0; }
+.fx-scanlines { background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 6px),
+  linear-gradient(90deg, rgba(255,0,80,.05), rgba(0,200,255,.05)); }
+.fx-flash { background: #fff; }
+.fx-grain svg { width: 100%; height: 100%; display: block; }
+.fx-dip { background: #000; }
+.fx-glow { background: radial-gradient(60% 45% at 50% 40%, rgba(255,250,235,.55), transparent 70%); mix-blend-mode: screen; }
+.fx-spotlight { background: radial-gradient(38% 26% at 50% 42%, transparent 55%, rgba(0,0,0,.82) 100%); }
+.fx-blur { backdrop-filter: blur(var(--bl, 0px)); -webkit-backdrop-filter: blur(var(--bl, 0px)); }
+#vig { position: absolute; inset: 0; pointer-events: none; display: none;
+  background: radial-gradient(ellipse 78% 64% at 50% 46%, transparent 50%, rgba(0,0,0,.85)); }
+/* caption animations (edl "caption_anim"): pop (default), rise, type, bounce, highlight, none */
+#cap.anim-bounce .w, #cap.anim-highlight .w { display: inline-block; transition: none; }
+#cap.anim-bounce .w.now { transform: scale(1.14); }
+#cap.anim-highlight .w.now { background: var(--accent); color: var(--ink) !important; border-radius: 14px; padding: 0 12px; }
+#cap.anim-type .w.later { visibility: hidden; }
+
+/*__STYLECSS__*/
+/*__CSS__*/
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="liquid" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="7" result="n"/>
+    <feGaussianBlur in="n" stdDeviation="3" result="nb"/>
+    <feDisplacementMap in="SourceGraphic" in2="nb" scale="46" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="turbulence" baseFrequency="0.002" numOctaves="1" seed="2" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="B"/>
+  </filter>
+</svg>
+<img id="bg">
+<div id="vig"></div>
+<div id="stage"></div>
+<img id="popbox"><div id="popwrap"><canvas id="popfg" width="1080" height="1920"></canvas></div>
+<div id="ov"></div>
+<div id="badge"><span class="pill"></span></div>
+<div id="capbox" class="glass dark"></div>
+<div id="cap"></div>
+<script>
+const DATA = /*__DATA__*/;
+const CAP_Y = { full: DATA.caption_y || 1260, card: 1400, split: 960, broll: 1380, popout: 1400,   /* centre y: a one-line glass pill (~120 px) at 1400 ends at ~1460, clear of Instagram's caption row (1470) */ pop: (DATA.pop || {}).cap_y || 1050 };
+const stage = document.getElementById('stage');
+const cap = document.getElementById('cap');
+const badge = document.getElementById('badge');
+if (DATA.caption_style === 'mono') cap.classList.add('mono');
+if (DATA.caption_style === 'glass') cap.classList.add('glass-cap');
+const capbox = document.getElementById('capbox');
+const bg = document.getElementById('bg');
+if (DATA.bg) bg.style.display = 'block';
+// video b-roll: render.py turns each <video> into an <img> over its pre-extracted frames (data-frames, data-n, data-fps)
+const clipFrame = (v, local) => Math.min(Number(v.dataset.n), Math.floor(local * Number(v.dataset.fps) + 1e-6) + 1);
+const popbox = document.getElementById('popbox'), popwrap = document.getElementById('popwrap'), popfg = document.getElementById('popfg');
+if (DATA.k4) { popfg.width = 2160; popfg.height = 3840; }   // --4k: his cutout at 2x (CSS keeps it 1080x1920)
+// geometry of a pop beat: his frame scaled by `scale`, placed so his frame's row `cut_y` sits on the box top
+function popGeo(b) {
+  const g = { ...DATA.pop, ...(b.pop || {}) };
+  const s = g.scale, x = (1080 - 1080 * s) / 2, y = g.box_top - g.cut_y * s;
+  const top = g.cut_y, bottom = Math.max(0, 1920 - (1920 - g.bottom - y) / s);   // in his frame's pixels
+  return { s, x, y, clip: `inset(${top}px 0 ${bottom.toFixed(1)}px 0 round ${(g.radius / s).toFixed(1)}px)` };
+}
+window.setBg = async function (t) {
+  const waits = [];
+  if (DATA.bg) {
+    const i = Math.min(DATA.bg.n, Math.floor(t * DATA.bg.fps + 1e-6) + 1);
+    bg.src = DATA.bg.dir + String(i).padStart(5, '0') + '.jpg';
+    waits.push(bg.decode().catch(() => null));
+    const pb = DATA.pop && beats.find(b => t >= b.s && t < b.e && (b.layout === 'pop' || b.front));
+    if (pb) {   // same frame in the box; the cutout is drawn on a canvas from decoded images, so every frame is exact
+      const k = Math.min(DATA.pop.n, i), murl = DATA.pop.dir + String(k).padStart(5, '0') + '.png';
+      popbox.src = bg.src;
+      const mi = new Image(); mi.src = murl;
+      waits.push(popbox.decode().catch(() => null));
+      await Promise.all([bg.decode().catch(() => null), mi.decode().catch(() => null)]);
+      const cx = popfg.getContext('2d');
+      cx.globalCompositeOperation = 'copy'; cx.drawImage(mi, 0, 0, popfg.width, popfg.height);      // his silhouette (alpha)
+      cx.globalCompositeOperation = 'source-in'; cx.drawImage(bg, 0, 0, popfg.width, popfg.height);  // the footage, only inside it
+      // a box with side margins (pop.side, live-ui): only its top edge is broken out of. Below that edge his cutout stops at
+      // the box's sides, so a shoulder or an arm past them is never drawn over the graphics (his note, Nov 8 2026: it
+      // glitched there); above it his head, and a hand he raises, still come out of the box
+      const g = { ...DATA.pop, ...(pb.pop || {}) };
+      if (pb.layout === 'pop' && g.side != null) {
+        const s = g.scale || 1, f = popfg.width / 1080, sx = Math.max(0, (g.side - (1080 - 1080 * s) / 2) / s);
+        cx.globalCompositeOperation = 'destination-out';
+        cx.fillRect(0, g.cut_y * f, sx * f, popfg.height);
+        cx.fillRect(popfg.width - sx * f, g.cut_y * f, sx * f, popfg.height);
+        cx.globalCompositeOperation = 'source-over';
+      }
+    }
+  }
+  for (const o of (typeof OV !== 'undefined' ? OV : [])) {   // video overlays step through their pulled frames
+    if (o.kind !== 'video' || t < o.s || t >= o.e) continue;
+    const im = o.el.querySelector('img[data-ovframes]'); if (!im) continue;
+    const k = Math.min(o.n, Math.floor((t - o.s) * o.fps + 1e-6) + 1), src = o.frames + String(k).padStart(5, '0') + '.jpg';
+    if (im.getAttribute('src') !== src) { im.setAttribute('src', src); waits.push(im.decode().catch(() => null)); }
+  }
+  for (const b of beats) {   // each clip on screen gets the frame for the beat-local time, decoded before the screenshot
+    if (t < b.s || t >= b.e) continue;
+    for (const v of b.el.querySelectorAll('img[data-frames]')) {
+      const src = v.dataset.frames + String(clipFrame(v, t - b.s)).padStart(5, '0') + '.jpg';
+      if (v.getAttribute('src') !== src) { v.setAttribute('src', src); waits.push(v.decode().catch(() => null)); }
+    }
+  }
+  await Promise.all(waits);
+};
+
+const beats = DATA.beats.map(b => {
+  const el = document.createElement('div');
+  el.className = 'beat layout-' + b.layout;
+  el.innerHTML = '<div class="frame">' + (b.html || '') + '</div>' + (b.layout === 'split' ? '<div class="speaker-ring"></div>' : '');
+  stage.appendChild(el);
+  el.querySelectorAll('[data-delay-out]').forEach(n => n.style.animationDelay = n.dataset.delayOut + 's');
+  const fr = el.querySelector('.frame');   // "Graphics size" of the scene: scale and nudge everything it draws
+  if (b.gscale && b.gscale !== 1) fr.style.scale = b.gscale;
+  if (b.gx || b.gy) fr.style.translate = `${b.gx || 0}px ${b.gy || 0}px`;
+  // transitions: entry at the beat start, exit ending exactly at the beat end
+  const T_IN = { 'push-up': [.38, 'cubic-bezier(.2,.9,.3,1)'], 'push-left': [.38, 'cubic-bezier(.2,.9,.3,1)'],
+    blur: [.45, 'cubic-bezier(.2,.8,.2,1)'], zoom: [.42, 'cubic-bezier(.16,1,.3,1)'], wipe: [.45, 'cubic-bezier(.6,0,.2,1)'],
+    iris: [.5, 'cubic-bezier(.5,0,.2,1)'], flash: [.3, 'ease-out'], blocks: [.55, 'linear'] };
+  const anims = [];
+  const tin = b.tin || (b.layout === 'popout' ? 'push-up' : null);
+  if (tin && T_IN[tin]) {
+    anims.push(`t-in-${tin} ${T_IN[tin][0]}s ${T_IN[tin][1]} 0s both`);
+    if (tin === 'blocks') ['var(--accent)', 'var(--paper)'].forEach((c, k) => {
+      const bar = document.createElement('i'); bar.className = 't-bar'; bar.style.background = c;
+      bar.style.animation = `t-blocks-bar .55s cubic-bezier(.6,0,.3,1) ${k * 0.07}s both`; el.appendChild(bar); });
+  }
+  if (b.tout) anims.push(`t-out-${b.tout} .25s cubic-bezier(.5,0,.75,0) ${Math.max(0, b.e - b.s - 0.25).toFixed(3)}s forwards`);
+  if (anims.length) el.style.animation = anims.join(', ');
+  return { ...b, el };
+});
+if (DATA.badge) badge.querySelector('.pill').innerHTML = DATA.badge.text;
+
+// ---------- Studio overlays: built once, placed every frame by seek() ----------
+const ovLayer = document.getElementById('ov'), vig = document.getElementById('vig');
+if (DATA.vignette) { vig.style.display = 'block'; vig.style.opacity = Math.min(1, DATA.vignette * 1.1); }
+const escH = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const SHAPES = {   // simple shapes drawn in the overlay's colour (the no-edges rule is for letters, not shapes)
+  arrow: (c, sw) => `<svg width="420" height="160" viewBox="0 0 420 160"><path d="M10 80 H360 M300 22 L388 80 L300 138" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  ring: (c, sw) => `<svg width="360" height="360" viewBox="0 0 360 360"><circle cx="180" cy="180" r="${170 - sw / 2}" fill="none" stroke="${c}" stroke-width="${sw}"/></svg>`,
+  box: (c, sw) => `<svg width="520" height="320" viewBox="0 0 520 320"><rect x="${sw / 2}" y="${sw / 2}" width="${520 - sw}" height="${320 - sw}" rx="36" fill="none" stroke="${c}" stroke-width="${sw}"/></svg>`,
+  underline: (c, sw) => `<svg width="520" height="60" viewBox="0 0 520 60"><path d="M12 38 C 140 18, 330 46, 508 22" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"/></svg>`,
+  dot: c => `<svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="60" fill="${c}"/></svg>`,
+  bar: c => `<svg width="900" height="140" viewBox="0 0 900 140"><rect width="900" height="140" rx="30" fill="${c}"/></svg>`,
+};
+function ovInner(o) {
+  const c = o.color || (o.kind === 'shape' ? '#ffd60a' : '#ffffff');
+  if (o.kind === 'text') {   // default entrance (Motion design rules): word by word, blurred to sharp with a small rise
+    const words = (o.anim || 'words') === 'words' ? String(o.text || 'Text').split(/(\s+)/).map(w => /^\s+$/.test(w) ? escH(w) : `<span class="ovw" style="display:inline-block">${escH(w)}</span>`).join('') : escH(o.text || 'Text');
+    return `<div class="ov-box" style="${o.color ? `color:${o.color};` : ''}${o.size ? `font-size:${o.size}px;` : ''}${o.bg ? `background:${o.bg};` : ''}${o.w ? `width:${o.w}px;max-width:none;` : ''}">${words}</div>`;
+  }
+  if (o.kind === 'sticker') return `<i data-icon="${escH(o.icon || 'star')}" style="font-size:${o.size || 180}px;color:${c}"></i>`;
+  if (o.kind === 'shape') return (SHAPES[o.shape] || SHAPES.arrow)(c, o.stroke || 16);
+  if (o.kind === 'image') return `<img src="${escH(o.src || '')}" style="width:${o.w || 640}px;${o.radius ? `border-radius:${o.radius}px;` : ''}">`;
+  if (o.kind === 'video') return o.frames ? `<img data-ovframes="${o.frames}" src="${o.frames}00001.jpg" style="width:${o.w || 640}px;display:block;${o.radius ? `border-radius:${o.radius}px;` : ''}">`
+    : `<video class="ov-vid" data-ov="${o.id}" data-from="${o.from || 0}" src="${escH(o.src || '')}" muted playsinline preload="auto" style="width:${o.w || 640}px;display:block;${o.radius ? `border-radius:${o.radius}px;` : ''}"></video>`;
+  return '';
+}
+function fxInner(o) {
+  if (o.effect === 'grain') return `<svg viewBox="0 0 1080 1920" preserveAspectRatio="none"><filter id="gr${o.id}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1080" height="1920" filter="url(#gr${o.id})"/></svg>`;
+  const rnd = k => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  if (o.effect === 'confetti' || o.effect === 'snow') return `<svg viewBox="0 0 1080 1920" width="1080" height="1920">${Array.from({ length: o.effect === 'snow' ? 70 : 60 }, (_, k) =>
+    o.effect === 'snow' ? `<circle data-k="${k}" r="${4 + 8 * rnd(k + 3)}" fill="#fff" opacity="${0.5 + 0.5 * rnd(k + 9)}"/>`
+      : `<rect data-k="${k}" width="18" height="30" rx="4" fill="${['#ffd60a', '#ff453a', '#30d158', '#0a84ff', '#fffdd0'][k % 5]}"/>`).join('')}</svg>`;
+  if (o.effect === 'sparkles') return `<svg viewBox="0 0 1080 1920" width="1080" height="1920">${[[180, 420], [880, 360], [760, 900], [240, 1100], [520, 300], [940, 1320], [120, 760], [640, 1240]].map(([x, y], k) =>
+    `<path data-k="${k}" transform="translate(${x} ${y})" d="M0 -34 L8 -8 L34 0 L8 8 L0 34 L-8 8 L-34 0 L-8 -8 Z" fill="#fffdd0"/>`).join('')}</svg>`;
+  return '';
+}
+const OV = (DATA.overlays || []).map(o => {
+  const el = document.createElement('div');
+  if (o.kind === 'effect') { el.className = 'fx fx-' + (o.effect || 'vignette'); el.innerHTML = fxInner(o); }
+  else { el.className = 'ov ov-' + o.kind + (o.kind === 'text' ? ' ovp-' + (o.preset || 'title') : ''); el.innerHTML = ovInner(o); }
+  el.dataset.ov = o.id;
+  ovLayer.appendChild(el);
+  return { ...o, el };
+});
+const smoothU = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+const backOut = x => { x = Math.min(1, Math.max(0, x)); const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// where an overlay sits at `local` seconds into it: its start state, eased towards "to" when it moves
+// keyframe curves (CapCut "graphs"): the same eases as render.py ease_at
+const EASES = { linear: [0, 0, 1, 1], in: [0.42, 0, 1, 1], out: [0, 0, 0.58, 1], inout: [0.42, 0, 0.58, 1], smooth: [0.42, 0, 0.58, 1], back: [0.34, 1.56, 0.64, 1] };
+window.easeAt = function (k, u) {
+  u = Math.min(1, Math.max(0, u));
+  const e = (k && k.ease) || 'inout';
+  if (e === 'hold') return u < 1 ? 0 : 1;
+  const [x1, y1, x2, y2] = (k && k.bez) || EASES[e] || EASES.inout;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2, x = 3 * (1 - m) ** 2 * m * x1 + 3 * (1 - m) * m * m * x2 + m ** 3; if (x < u) lo = m; else hi = m; }
+  const m = (lo + hi) / 2; return 3 * (1 - m) ** 2 * m * y1 + 3 * (1 - m) * m * m * y2 + m ** 3;
+};
+const KF_PROPS = ['x', 'y', 'scale', 'rot', 'opacity'];
+window.ovState = function (o, local) {
+  const a = { x: o.x ?? 540, y: o.y ?? 760, scale: o.scale ?? 1, rot: o.rot ?? 0, opacity: o.opacity ?? 1 };
+  if (o.kf && o.kf.length) {   // keyframes: [{t (s from the overlay's start), x, y, scale, rot, opacity, ease, bez}]
+    const ks = [...o.kf].sort((p, q) => p.t - q.t), val = (k, p) => k[p] ?? a[p];
+    if (local <= ks[0].t) return Object.fromEntries(KF_PROPS.map(p => [p, val(ks[0], p)]));
+    for (let i = 0; i < ks.length - 1; i++) {
+      const p0 = ks[i], p1 = ks[i + 1];
+      if (local <= p1.t) { const g = window.easeAt(p0, (local - p0.t) / Math.max(1e-6, p1.t - p0.t));
+        return Object.fromEntries(KF_PROPS.map(p => [p, val(p0, p) + (val(p1, p) - val(p0, p)) * g])); }
+    }
+    return Object.fromEntries(KF_PROPS.map(p => [p, val(ks.at(-1), p)]));
+  }
+  if (!o.to) return a;
+  const u = o.path_ease === 'linear' ? Math.min(1, Math.max(0, local / (o.e - o.s))) : smoothU(local / (o.e - o.s));
+  const b = { ...a, ...o.to };
+  return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, scale: a.scale + (b.scale - a.scale) * u,
+           rot: a.rot + (b.rot - a.rot) * u, opacity: a.opacity + (b.opacity - a.opacity) * u };
+};
+window.OV_FREEZE = null;   // the Studio's live view sets this while he drags an overlay: {id, x, y, scale, rot}
+function placeOverlays(t, sig) {
+  let moving = false;
+  for (const o of OV) {
+    const on = t >= o.s && t < o.e;
+    o.el.style.display = on ? '' : 'none';
+    if (!on) continue;
+    const local = t - o.s, amt = (o.amount ?? 60) / 100;
+    sig.push('o' + o.id);
+    if (o.kind === 'effect') {
+      let op = amt;
+      if (o.effect === 'flash') { op = Math.max(0, 1 - local / 0.45) * amt; if (local < 0.45) moving = true; }
+      if (o.effect === 'letterbox') { const k = ease(local / 0.4); o.el.style.setProperty('--bar', (60 + 160 * amt) * k + 'px'); op = 1; if (k < 1) moving = true; }
+      if (o.effect === 'grain') { o.el.querySelector('feTurbulence').setAttribute('seed', 1 + Math.floor(t * 12) % 97); op = 0.1 + 0.25 * amt; moving = true; }
+      if (o.effect === 'light-leak') {
+        const p = Math.sin(t * 0.9) * 18, q = Math.cos(t * 0.6) * 14;
+        o.el.style.background = `radial-gradient(60% 40% at ${12 + p}% ${18 + q}%, rgba(255,140,60,.75), transparent 70%),
+          radial-gradient(50% 35% at ${88 - q}% ${70 + p}%, rgba(255,70,120,.55), transparent 70%)`;
+        o.el.style.mixBlendMode = 'screen'; op = 0.25 + 0.6 * amt; moving = true;
+      }
+      if (o.effect === 'sparkles') { o.el.querySelectorAll('path').forEach(p => { const k = +p.dataset.k;
+        const v = Math.max(0, Math.sin(t * 3.1 + k * 1.7)); p.setAttribute('opacity', v.toFixed(3));
+        p.setAttribute('transform', p.getAttribute('transform').replace(/ scale\([^)]*\)/, '') + ` scale(${(0.5 + 0.7 * v).toFixed(3)})`); }); moving = true; }
+      if (o.effect === 'vignette' || o.effect === 'dim' || o.effect === 'scanlines') op = 0.35 + 0.65 * amt;
+      if (o.effect === 'dip' || o.effect === 'blur') {   // transitions: strongest on the cut (peak), easing in and out
+        const pk = o.peak ?? (o.s + o.e) / 2, half = Math.max(0.05, Math.max(pk - o.s, o.e - pk));
+        const k = Math.max(0, 1 - Math.abs(t - pk) / half);
+        if (o.effect === 'dip') op = k * amt; else { o.el.style.setProperty('--bl', (28 * k * amt).toFixed(1) + 'px'); op = 1; }
+        moving = true; o.el.style.opacity = op; continue;
+      }
+      if (o.effect === 'glow' || o.effect === 'spotlight') op = 0.3 + 0.7 * amt;
+      if (o.effect === 'confetti' || o.effect === 'snow') {   // particles falling, the same positions at the same moment
+        const rnd = k => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+        o.el.querySelectorAll('[data-k]').forEach(p => { const k = +p.dataset.k, sp = o.effect === 'snow' ? 120 + 160 * rnd(k + 1) : 420 + 380 * rnd(k + 1);
+          const x = 1080 * rnd(k) + Math.sin(local * 1.6 + k) * (o.effect === 'snow' ? 40 : 70), y = (-80 + local * sp + 1920 * rnd(k + 5) * (o.effect === 'snow' ? 1 : 0.4)) % 2000 - 40;
+          p.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(local * 260 * (rnd(k + 2) - 0.5) * 2).toFixed(1)})`); });
+        op = 0.5 + 0.5 * amt; moving = true;
+      }
+      if (o.effect !== 'flash' && !o.transition) { const fin = ease(local / 0.3), fout = Math.min(1, (o.e - t) / 0.3); op *= Math.min(fin, fout); if (fin < 1 || fout < 1) moving = true; }
+      o.el.style.opacity = op;
+      continue;
+    }
+    const st = window.OV_FREEZE && window.OV_FREEZE.id === o.id ? { ...window.ovState(o, local), ...window.OV_FREEZE } : window.ovState(o, local);
+    const anim = o.anim || (o.kind === 'text' ? 'words' : 'pop'), k = ease(local / 0.35);
+    if (anim === 'words' && o.kind === 'text') {   // each word fades up from blurred to sharp, ~0.075 s apart, and leaves the same way
+      const ws = o.el.querySelectorAll('.ovw');
+      ws.forEach((w, i) => { const kin = ease((local - i * 0.075) / 0.45), kout = Math.min(1, Math.max(0, (o.e - t - (ws.length - 1 - i) * 0.04) / 0.3)), q = Math.min(kin, kout);
+        w.style.opacity = q; w.style.transform = `translateY(${((1 - q) * 18).toFixed(2)}px)`; w.style.filter = q < 1 ? `blur(${((1 - q) * 10).toFixed(2)}px)` : 'none'; });
+      if (local < 0.45 + ws.length * 0.075 || o.e - t < 0.3 + ws.length * 0.04) moving = true;
+    }
+    let sc = st.scale, op = st.opacity, dx = 0, dy = 0;
+    if (anim === 'pop') sc *= 0.4 + 0.6 * backOut(local / 0.42);
+    if (anim === 'fade' || anim === 'pop') op *= Math.min(1, local / 0.2);
+    if (anim === 'up') { dy = (1 - k) * 90; op *= k; }
+    if (anim === 'slide') { dx = -(1 - k) * 160; op *= k; }
+    if (anim === 'type' && o.kind === 'text') {
+      const box = o.el.querySelector('.ov-box'), full = o.text || '', n = Math.min(full.length, Math.floor(local / 0.045) + 1);
+      if (box.dataset.n !== String(n)) { box.dataset.n = n; box.innerHTML = escH(full.slice(0, n)) + `<span style="visibility:hidden">${escH(full.slice(n))}</span>`; }
+      if (n < full.length) moving = true;
+    }
+    if ((o.out ?? 'fade') === 'fade' && !(anim === 'words' && o.kind === 'text')) op *= Math.min(1, (o.e - t) / 0.25);
+    if (local < 0.45 || o.to || (o.kf && o.kf.length > 1) || o.kind === 'video' || o.e - t < 0.3) moving = true;
+    o.el.style.opacity = op;
+    o.el.style.transform = `translate(${st.x + dx}px, ${st.y + dy}px) translate(-50%, -50%) rotate(${st.rot}deg) scale(${sc})`;
+  }
+  return moving;
+}
+if (DATA.caption_anim && DATA.caption_anim !== 'pop') cap.classList.add('anim-' + DATA.caption_anim);
+
+const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+function layoutAt(t) {
+  for (const l of DATA.layouts) if (t >= l.s && t < l.e) return l;
+  return { type: 'full', caption: 'auto' };
+}
+
+window.seek = function (t) {
+  if (DATA.pop) {
+    const pb = beats.find(b => t >= b.s && t < b.e && (b.layout === 'pop' || b.front));
+    popbox.style.display = popwrap.style.display = pb ? 'block' : 'none';
+    popwrap.style.filter = '';
+    if (pb && pb.layout !== 'pop') {   // "front" on a full beat: his cutout in place, over the graphics (a window behind him)
+      popbox.style.display = 'none';
+      popwrap.style.transform = 'none';
+      popwrap.style.filter = (pb.bg_filter ? pb.bg_filter + ' ' : '') + 'drop-shadow(0 10px 22px rgba(0,0,0,.4))';
+    } else if (pb) {
+      const g = popGeo(pb), tf = `translate(${g.x}px, ${g.y}px) scale(${g.s})`;
+      popbox.style.transform = popwrap.style.transform = tf;
+      popbox.style.clipPath = g.clip;
+    }
+  }
+  let sig = [], moving = false;
+  for (const b of beats) {
+    const on = t >= b.s && t < b.e;
+    b.el.style.display = on ? 'block' : 'none';
+    if (!on) continue;
+    const local = t - b.s;
+    b.el.style.opacity = Math.min(1, (b.e - t) / 0.1);
+    for (const a of b.el.getAnimations({ subtree: true })) {
+      a.pause();
+      a.currentTime = local * 1000;
+      const end = a.effect.getComputedTiming().endTime;
+      if (local * 1000 < end) moving = true;
+    }
+    for (const c of b.el.querySelectorAll('[data-count]')) {   // number counters
+      const [from, to] = c.dataset.count.split(':').map(Number);
+      const dur = Number(c.dataset.dur || 1), dec = Number(c.dataset.dec || 0);
+      const k = ease((local - Number(c.dataset.delay || 0)) / dur);
+      if (k > 0 && k < 1) moving = true;
+      const v = from + (to - from) * k;
+      c.textContent = (c.dataset.pre || '') + v.toLocaleString(c.dataset.loc || 'en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (c.dataset.suf || '');
+    }
+    for (const v of b.el.querySelectorAll('img[data-frames]'))   // video b-roll still playing
+      if (clipFrame(v, local) < Number(v.dataset.n)) moving = true;
+    if ((b.e - t) < 0.1) moving = true;
+    sig.push(b.id);
+  }
+  if (placeOverlays(t, sig)) moving = true;
+  const fb = beats.find(b => t >= b.s && t < b.e && b.bg_filter);
+  bg.style.filter = fb ? fb.bg_filter : 'none';
+  // badge
+  const bOn = DATA.badge && t >= DATA.badge.s && t < DATA.badge.e;
+  badge.style.display = bOn ? 'flex' : 'none';
+  if (bOn) { badge.style.top = (layoutAt(t).type === 'split' ? 34 : 96) + 'px'; const k = ease((t - DATA.badge.s) / .3); badge.style.opacity = k; if (k < 1) moving = true; sig.push('badge'); }
+  // captions
+  const L = layoutAt(t);
+  const chunk = DATA.captions.find(c => t >= c.s && t < c.e);
+  capbox.style.display = 'none';
+  if (!chunk || L.caption === 'hide') { cap.innerHTML = ''; }
+  else {
+    const anim = DATA.caption_anim || 'pop';
+    cap.innerHTML = chunk.words.map(w => `<span class="w${w.emph ? ' emph' : ''}${t >= w.s && t < w.e ? ' now' : ''}${anim === 'type' && t < w.s ? ' later' : ''}">${w.w}</span>`).join('');
+    const y = L.caption === 'top' ? 260 : (window.CAP_DRAG_Y != null && L.type === 'full' ? window.CAP_DRAG_Y : (CAP_Y[L.type] || CAP_Y.full));
+    cap.style.top = y + 'px';
+    const k = ease((t - chunk.s) / (anim === 'rise' ? 0.18 : 0.09));
+    cap.style.opacity = anim === 'rise' ? k : 1;
+    cap.style.transform = anim === 'rise' ? `translateY(-50%) translateY(${(1 - k) * 34}px)`
+      : anim === 'pop' ? `translateY(-50%) scale(${0.82 + 0.18 * k})` : 'translateY(-50%)';
+    if (anim === 'type' && chunk.words.some(w => t < w.s)) moving = true;
+    if (DATA.caption_style === 'glass') {   // liquid glass pill sized to the words
+      const r = cap.getBoundingClientRect(), sp = [...cap.children];
+      const x0 = Math.min(...sp.map(e => e.getBoundingClientRect().left)), x1 = Math.max(...sp.map(e => e.getBoundingClientRect().right));
+      capbox.style.display = 'block';
+      capbox.style.width = (x1 - x0 + 72) + 'px'; capbox.style.height = (r.height + 30) + 'px';
+      capbox.style.left = ((x0 + x1) / 2) + 'px'; capbox.style.top = y + 'px';
+      capbox.style.transform = `translate(-50%,-50%) scale(${0.9 + 0.1 * k})`;
+    }
+    if (k < 1) moving = true;
+    const nowIdx = chunk.words.findIndex(w => t >= w.s && t < w.e);
+    sig.push('c' + chunk.s + ':' + nowIdx);
+  }
+  return (moving ? 'M' : 'S') + sig.join('|');
+};
+// load every Montserrat face up front: fonts load lazily, so early frames would render in a fallback
+window.ready = Promise.all(['400', '500', '600', '700', '800', 'italic 600', 'italic 700'].map(w => document.fonts.load(w + ' 60px Montserrat'))
+  .concat(['italic 700 60px Didot', '700 60px "Courier New"', '500 60px Futura', '60px Impact', 'italic 700 60px Georgia'].map(f => document.fonts.load(f).catch(() => null))))
+  .then(() => window.STYLE_READY).then(() => document.fonts.ready)
+  // a picture inside a scene that isn't on screen yet can keep decode() waiting forever (the Studio's hidden live view):
+  // give each one 2 s, it is decoded again before its frame anyway
+  .then(() => Promise.all([...document.images].map(i => Promise.race([i.decode().catch(() => null), new Promise(r => setTimeout(r, 2000))]))));
+</script>
+<script>
+// text marks: build the hand-drawn SVG for every .mk-* span (draws itself in with the beat's clock)
+(function () {
+  const P = { 'mk-circle': ['0 0 200 100', 'M14 54 C 8 20, 74 6, 132 9 C 190 13, 206 42, 192 64 C 176 90, 78 96, 32 82 C 10 74, 8 48, 34 28'],
+              'mk-under': ['0 0 200 20', 'M4 13 C 58 5, 124 16, 196 7'],
+              'mk-strike': ['0 0 200 100', 'M6 70 L 194 32'],
+              'mk-burst': ['0 0 200 200', 'M100 30 L100 6 M150 50 L168 32 M170 100 L194 100 M150 150 L168 168 M100 170 L100 194 M50 150 L32 168 M30 100 L6 100 M50 50 L32 32'] };
+  for (const [cls, [vb, d]] of Object.entries(P))
+    document.querySelectorAll('.' + cls).forEach(el => el.insertAdjacentHTML('beforeend',
+      `<svg class="mk-svg" viewBox="${vb}" preserveAspectRatio="none"><path pathLength="1" d="${d}"/></svg>`));
+})();
+</script>
+<script>/*__ICONS__*/</script>
+<script>/*__STYLEJS__*/</script>
+</body>
+</html>

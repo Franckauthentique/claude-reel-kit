@@ -1,0 +1,10 @@
+{"name": "typing", "description": "soft keyboard typing, about ten keys a second (a title typing itself)",
+ "duration": 1.25,
+ "layers": [
+  {"type": "noise", "start": 0.0, "dur": 0.045, "attack": 0.0008, "decay": 420, "gain": 0.9, "highpass": 1700, "lowpass": 9000,
+   "repeat": 11, "every": 0.105, "jitter": 0.025, "gain_vary": 0.35},
+  {"type": "sine", "freq": 150, "freq_end": 105, "start": 0.002, "dur": 0.07, "attack": 0.001, "decay": 75, "gain": 0.55,
+   "repeat": 11, "every": 0.105, "jitter": 0.025, "vary": 0.18, "gain_vary": 0.3},
+  {"type": "noise", "start": 0.05, "dur": 0.03, "attack": 0.001, "decay": 600, "gain": 0.35, "highpass": 2500, "lowpass": 8000,
+   "repeat": 11, "every": 0.105, "jitter": 0.03, "gain_vary": 0.5}
+ ]}

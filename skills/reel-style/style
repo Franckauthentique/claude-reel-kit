@@ -1,0 +1,9 @@
+#!/bin/zsh
+# style list|extract|preview|menu ... : launcher for reel-style (shares reel-editor's Python + Chrome setup)
+DIR="${0:A:h}"
+PY="$DIR/../reel-editor/.venv/bin/python"
+cmd="$1"; shift
+case "$cmd" in
+  list|extract|preview|menu) exec "$PY" "$DIR/scripts/$cmd.py" "$@" ;;
+  *) echo "usage: style list | style extract <url|video|images...> --name <slug> | style preview <name> [--bg image] | style menu [--open]"; exit 1 ;;
+esac

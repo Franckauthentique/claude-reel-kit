@@ -1,0 +1,6 @@
+{"name": "sig-whoosh", "description": "the creator signature: dark, low whoosh for cuts and slides, soft highs to match the bed",
+ "duration": 0.7,
+ "layers": [
+  {"type": "pink", "start": 0.0, "dur": 0.7, "attack": 0.22, "decay": 7, "gain": 0.9, "highpass": 150, "lowpass": 2800},
+  {"type": "sine", "freq": 110, "freq_end": 55, "start": 0.15, "dur": 0.5, "attack": 0.08, "decay": 6, "gain": 0.35}
+ ]}

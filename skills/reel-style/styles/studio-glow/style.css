@@ -1,0 +1,198 @@
+/* studio-glow: from Sky Tan's reels (19 references, Sep-Nov 2026, refs/skytan-*). Him full frame in a dark cinematic room,
+   floating smoked-glass cards with a thin glowing outline in ONE accent per reel (lime green or amber), tiny white
+   captions on his chest, one huge glowing keyword now and then, black-and-white freezes with a big serif word.
+   Our own pieces: no copied layouts, logos or assets. Prefix sg-. */
+@font-face { font-family: 'SGSans'; src: url('__STYLE__/assets/Inter-var.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'SGMono'; src: url('__STYLE__/assets/JetBrainsMono-500.woff2') format('woff2'); font-weight: 500; }   /* his live-ui caption font */
+@font-face { font-family: 'SGSerif'; font-style: italic; src: url('__STYLE__/assets/InstrumentSerif-Italic.woff2') format('woff2'); }
+@font-face { font-family: 'SGSerif'; font-style: normal; src: url('__STYLE__/assets/InstrumentSerif-Regular.woff2') format('woff2'); }
+
+.style-studio-glow {
+  --sg-acc: #c9bd74;            /* khaki, his colour (Nov 3 2026; Sky's is lime green). .sg-amber / .sg-green switch it */
+  --sg-acc2: #a89a52;
+  --sg-glow: rgba(201, 189, 116, .5);
+  --sg-ink: #ffffff;
+  --sg-dim: rgba(255, 255, 255, .62);
+  --sg-glass: rgba(14, 18, 18, .58);
+  --sg-line: rgba(255, 255, 255, .14);
+  --sg-red: #ff4d5e; --sg-yellow: #ffd23f; --sg-blue: #4d8dff; --sg-violet: #9b6bff; --sg-cyan: #3fd7ff;
+  --sg-sans: 'SGSans', -apple-system, 'Helvetica Neue', sans-serif;
+  --sg-serif: 'SGSerif', 'Times New Roman', serif;
+}
+.style-studio-glow .sg-amber, .style-studio-glow.sg-amber { --sg-acc: #f39a1e; --sg-acc2: #f0b030; --sg-glow: rgba(243, 154, 30, .55); }
+.style-studio-glow .sg-green, .style-studio-glow.sg-green { --sg-acc: #7fe050; --sg-acc2: #5cc83a; --sg-glow: rgba(127, 224, 80, .55); }
+
+/* the overlay, neutral (no tint): a soft vignette and a darker top so the cards read; his footage keeps its own colour
+   (his call, Nov 3 2026: keep the overlay, drop the teal tint and the grade) */
+.style-studio-glow #stage::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(120% 85% at 50% 58%, transparent 45%, rgba(0, 0, 0, .55) 100%),
+              linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 38%, transparent 70%, rgba(0, 0, 0, .35)); }
+
+/* captions (his live-ui mono, Nov 3 2026): 1-3 small white words on his chest, no box; an emphasis word becomes the huge glowing keyword */
+.style-studio-glow #capbox { display: none !important; }
+.style-studio-glow #cap { gap: 0 12px; }
+.style-studio-glow #cap .w { font-family: 'SGMono', monospace; font-weight: 500; font-size: 42px; letter-spacing: .01em; line-height: 1.32; color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55), 0 0 10px rgba(0, 0, 0, .3); }   /* a light soft shadow on the letters only, so white words read on a white tee */
+.style-studio-glow #cap .w.now { color: #fff; }
+.style-studio-glow #cap .w.emph { font-family: 'SGMono', monospace; font-style: normal; font-weight: 500; font-size: 112px; line-height: .95; letter-spacing: -.02em; color: var(--sg-acc);
+  text-shadow: 0 0 30px var(--sg-glow), 0 0 70px var(--sg-glow), 0 2px 4px rgba(0, 0, 0, .45); }
+
+/* ---------- motion vocabulary: rise in with a little blur, cross-dissolve out with blur, draw lines on ---------- */
+.sg-in { animation: sg-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes sg-in { from { opacity: 0; transform: translateY(18px) scale(.97); filter: blur(10px); } }
+.sg-pop { animation: sg-pop .38s cubic-bezier(.2, .9, .3, 1.35) both; }
+@keyframes sg-pop { from { opacity: 0; transform: scale(.4); } }
+.sg-fade { animation: sg-fade .35s ease both; } @keyframes sg-fade { from { opacity: 0; } }
+.sg-out { animation: sg-out .35s ease both; } @keyframes sg-out { to { opacity: 0; filter: blur(12px); transform: scale(1.03); } }
+
+/* ---------- the glass card: smoked glass, thin glowing outline in the accent ---------- */
+.sg-card { position: absolute; left: 110px; right: 110px; padding: 30px 34px; border-radius: 28px; background: var(--sg-glass);
+  backdrop-filter: blur(22px) saturate(1.2); -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  border: 1.5px solid color-mix(in srgb, var(--sg-acc) 60%, transparent);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .04) inset, 0 0 38px color-mix(in srgb, var(--sg-acc) 28%, transparent), 0 24px 70px rgba(0, 0, 0, .55);
+  font-family: var(--sg-sans); color: var(--sg-ink); z-index: 3; }
+.sg-card.plain { border-color: var(--sg-line); box-shadow: 0 24px 70px rgba(0, 0, 0, .5); }
+.sg-h { font: 800 44px/1.05 var(--sg-sans); letter-spacing: -.035em; text-transform: uppercase; }
+.sg-h b { color: var(--sg-acc); font-weight: 800; }
+.sg-t { font: 700 60px/1 var(--sg-sans); letter-spacing: -.05em; }          /* title case title: "2 Waves, Not 1" */
+.sg-t b { color: var(--sg-acc); font-weight: 700; }
+.sg-sub { font: 500 24px/1.35 var(--sg-sans); color: var(--sg-dim); letter-spacing: -.01em; }
+.sg-tag { display: inline-flex; align-items: center; justify-content: center; min-width: 54px; height: 42px; padding: 0 10px; border-radius: 10px;
+  background: var(--sg-acc); color: #0b0b0b; font: 800 24px var(--sg-sans); letter-spacing: -.02em; }
+.sg-row { display: flex; align-items: center; gap: 16px; }
+
+/* coloured progress lines (shifting beliefs, narrative arc): a label, a thin track, the fill draws */
+.sg-bars { display: flex; flex-direction: column; gap: 22px; margin-top: 26px; }
+.sg-bar { position: relative; }
+.sg-bar span { display: block; font: 600 24px var(--sg-sans); color: var(--sg-dim); margin-bottom: 10px; letter-spacing: -.02em; }
+.sg-bar i { display: block; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .08); position: relative; overflow: hidden; }
+.sg-bar i::after { content: ''; position: absolute; inset: 0; width: var(--w, 60%); border-radius: 5px; background: var(--c, var(--sg-acc));
+  box-shadow: 0 0 14px var(--c, var(--sg-acc)); animation: sg-fill .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: inherit; }
+@keyframes sg-fill { from { width: 0; } }
+.sg-time { position: absolute; right: 30px; top: 30px; padding: 4px 14px; border-radius: 999px; background: var(--sg-red); font: 700 22px var(--sg-sans); }
+
+/* numbered list card (01 ... 05): white rows, the current one lit in the accent */
+.sg-list { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+.sg-list div { padding: 18px 26px; border-radius: 12px; background: #fff; color: #111; font: 600 40px var(--sg-sans); letter-spacing: -.03em;
+  animation: sg-in .4s cubic-bezier(.2, .8, .2, 1) both; }
+.sg-list div em { font-style: normal; color: #888; margin-right: 10px; }
+.sg-list div.on { background: var(--sg-acc); color: #071107; box-shadow: 0 0 26px var(--sg-glow); }
+.sg-list div.dim { filter: blur(3px); opacity: .55; }
+
+/* line graph that draws itself (style.js builds the path from data-pts) */
+.sg-graph svg { display: block; overflow: visible; }
+.sg-graph .ax { stroke: rgba(255, 255, 255, .35); stroke-width: 2; fill: none; }
+.sg-graph .ln { fill: none; stroke: var(--sg-acc); stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 10px var(--sg-glow));
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: sg-draw 1.2s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: inherit; }
+.sg-graph .ln.dash { stroke: #fff; stroke-width: 3; filter: none; }
+@keyframes sg-draw { to { stroke-dashoffset: 0; } }
+.sg-graph .lbl { font: 600 30px var(--sg-sans); fill: rgba(255, 255, 255, .6); }
+.sg-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 22px; border-radius: 999px; font: 700 32px var(--sg-sans);
+  background: color-mix(in srgb, var(--sg-acc) 22%, transparent); border: 1.5px solid var(--sg-acc); color: #fff;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--sg-acc) 40%, transparent); animation: sg-pop .35s cubic-bezier(.2, .9, .3, 1.35) both; }
+.sg-pill.red { --sg-acc: var(--sg-red); }
+
+/* dot swarm (style.js scatters data-n dots; data-on of them light up in the accent) */
+.sg-swarm { position: absolute; }
+.sg-swarm i { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, .6);
+  animation: sg-pop .4s cubic-bezier(.2, .9, .3, 1.35) both; }
+.sg-swarm i.o { background: transparent; border: 2.5px solid rgba(255, 255, 255, .75); box-shadow: none; }
+.sg-swarm i.on { background: var(--sg-acc); box-shadow: 0 0 16px var(--sg-acc); }
+.sg-legend { display: flex; gap: 40px; font: 700 30px var(--sg-sans); letter-spacing: -.03em; }
+.sg-legend span::before { content: ''; display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 10px; vertical-align: 2px;
+  border: 2.5px solid #fff; }
+.sg-legend span.on::before { background: var(--sg-acc); border-color: var(--sg-acc); box-shadow: 0 0 12px var(--sg-acc); }
+
+/* dashed ring (inside / outside, an icon in the middle, chips orbiting) */
+.sg-ring { position: absolute; border-radius: 50%; border: 3px dashed rgba(255, 255, 255, .7); animation: sg-spin 24s linear infinite, sg-fade .4s ease both; }
+.sg-ring.acc { border-color: var(--sg-acc); box-shadow: 0 0 30px color-mix(in srgb, var(--sg-acc) 30%, transparent); }
+@keyframes sg-spin { to { transform: rotate(360deg); } }
+.sg-core { position: absolute; width: 120px; height: 120px; border-radius: 26px; background: var(--sg-acc2); display: flex; align-items: center; justify-content: center;
+  color: #062006; font-size: 64px; line-height: 0; box-shadow: 0 0 40px var(--sg-glow); animation: sg-pop .4s cubic-bezier(.2, .9, .3, 1.35) both; }
+
+/* reel thumbnails in dashed frames with a title over each (formats, examples) */
+.sg-reels { position: absolute; left: 70px; right: 70px; display: flex; justify-content: center; gap: 34px; }
+.sg-reel { width: 300px; text-align: center; animation: sg-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+.sg-reel b { display: block; font: 700 48px/1 var(--sg-sans); letter-spacing: -.045em; color: var(--sg-acc); margin-bottom: 12px; text-shadow: 0 0 18px var(--sg-glow); }
+.sg-reel .fr { height: 340px; border-radius: 18px; border: 2.5px dashed rgba(255, 255, 255, .85); padding: 8px; }
+.sg-reel .fr > * { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; display: block; background: #1b1f1f; }
+.sg-reel small { display: block; margin-top: 10px; font: 600 32px var(--sg-sans); color: #fff; }
+
+/* play tile (a video stands for an example) and avatar with a glowing gradient ring */
+.sg-play { width: 170px; height: 240px; border-radius: 18px; background: color-mix(in srgb, var(--sg-acc) 80%, #000); display: flex; align-items: center;
+  justify-content: center; box-shadow: 0 0 34px var(--sg-glow); border: 2px solid color-mix(in srgb, var(--sg-acc) 70%, #fff);
+  animation: sg-pop .4s cubic-bezier(.2, .9, .3, 1.35) both; }
+.sg-play::after { content: ''; border-left: 40px solid #fff; border-top: 26px solid transparent; border-bottom: 26px solid transparent; margin-left: 10px; }
+.sg-av { width: 110px; height: 110px; border-radius: 50%; padding: 6px; background: conic-gradient(var(--sg-acc), #ff4fd8, var(--sg-yellow), var(--sg-acc));
+  box-shadow: 0 0 26px var(--sg-glow); animation: sg-pop .4s cubic-bezier(.2, .9, .3, 1.35) both; }
+.sg-av > * { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center;
+  background: #1c2222; color: #fff; font-size: 54px; line-height: 0; }
+.sg-av + small, .sg-who { display: block; text-align: center; margin-top: 8px; font: 700 20px var(--sg-sans); letter-spacing: .04em; text-transform: uppercase; color: #fff; }
+
+/* kinetic words over the footage: a small line + a huge glowing word (kill their REACH, STEP 1, Interested) */
+.sg-kin { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--sg-sans); z-index: 4; }
+.sg-kin small { display: block; font: 500 44px var(--sg-sans); letter-spacing: -.045em; color: #fff; margin-bottom: 26px; }
+.sg-kin b { display: block; font: 800 150px/1 var(--sg-sans); letter-spacing: -.06em; color: #fff; animation: sg-slam .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.sg-kin b.acc { color: var(--sg-acc); text-shadow: 0 0 36px var(--sg-glow), 0 0 90px var(--sg-glow); }
+@keyframes sg-slam { from { opacity: 0; transform: scale(1.35); filter: blur(14px); } }
+.sg-dots { display: flex; justify-content: center; align-items: center; gap: 0; margin-top: 26px; }
+.sg-dots i { width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .6); display: flex; align-items: center; justify-content: center;
+  font: 700 18px var(--sg-sans); font-style: normal; color: #fff; }
+.sg-dots i.on { background: var(--sg-acc); border-color: var(--sg-acc); color: #071107; box-shadow: 0 0 16px var(--sg-acc); }
+.sg-dots span { width: 150px; height: 3px; background: rgba(255, 255, 255, .35); }
+
+/* the black-and-white freeze: a beat with bg_filter grayscale, one big serif word (Exactly) or a glowing sans word (stop) */
+.sg-serif { position: absolute; left: 0; right: 0; text-align: center; font: italic 400 190px/.95 var(--sg-serif); letter-spacing: -.02em;
+  color: var(--sg-acc); text-shadow: 0 0 40px var(--sg-glow); animation: sg-slam .5s cubic-bezier(.2, .9, .3, 1.15) both; z-index: 4; }
+.sg-serif small { display: block; font: italic 400 64px var(--sg-serif); color: #fff; text-shadow: none; }
+.sg-accent { font-family: var(--sg-serif); font-style: italic; font-weight: 400; color: var(--sg-acc); letter-spacing: -.01em; }
+
+/* neon funnel: three glowing layers with titles (attention, back-end content, the offer) */
+.sg-funnel { position: absolute; left: 140px; right: 140px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.sg-funnel > div { width: 100%; padding: 26px 30px; text-align: center; font: 800 36px var(--sg-sans); letter-spacing: -.04em; color: #fff;
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%); background: color-mix(in srgb, var(--c) 55%, transparent);
+  border-top: 2px solid var(--c); filter: drop-shadow(0 0 22px var(--c)); animation: sg-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+.sg-funnel > div:nth-child(2) { width: 82%; } .sg-funnel > div:nth-child(3) { width: 62%; } .sg-funnel > div:nth-child(4) { width: 44%; }
+.sg-funnel small { display: block; font: 600 22px var(--sg-sans); color: rgba(255, 255, 255, .8); margin-top: 6px; }
+
+/* two circles overlapping (your audience / their audience) */
+.sg-venn { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
+.sg-venn > div { width: 340px; height: 340px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .55); display: flex; align-items: center;
+  justify-content: center; text-align: center; font: 700 30px/1.1 var(--sg-sans); letter-spacing: -.03em; animation: sg-in .5s ease both; }
+.sg-venn > div + div { margin-left: -90px; }
+.sg-venn.meet > div { border-color: var(--sg-acc); background: color-mix(in srgb, var(--sg-acc) 10%, transparent); box-shadow: 0 0 30px color-mix(in srgb, var(--sg-acc) 30%, transparent); }
+
+/* selection frame that slides between options (the offer: Software / Coaching / Services) */
+.sg-opts { display: flex; gap: 22px; margin-top: 22px; position: relative; }
+.sg-opts > div { flex: 1; text-align: center; font: 700 26px var(--sg-sans); letter-spacing: -.03em; color: var(--sg-dim); }
+.sg-opts > div .ph { height: 220px; border-radius: 14px; background: #1b2020; margin-bottom: 12px; display: flex; align-items: center; justify-content: center;
+  font-size: 80px; line-height: 0; color: rgba(255, 255, 255, .7); }
+.sg-opts > div.on { color: var(--sg-acc); }
+.sg-opts > div.on .ph { outline: 3px dashed var(--sg-acc); outline-offset: 6px; box-shadow: 0 0 30px var(--sg-glow); }
+
+/* stat with an icon (1,000,000 views) and big number */
+.sg-stat { display: flex; align-items: center; gap: 22px; font-family: var(--sg-sans); }
+.sg-stat i[data-icon] { font-size: 76px; line-height: 0; color: #fff; }
+.sg-stat b { display: block; font: 800 72px/1 var(--sg-sans); letter-spacing: -.05em; }
+.sg-stat small { font: 600 34px var(--sg-sans); color: var(--sg-dim); }
+.sg-num { font: 800 120px/1 var(--sg-sans); letter-spacing: -.06em; color: var(--sg-acc); text-shadow: 0 0 34px var(--sg-glow); }
+
+/* a highlighted doc (his script / hooks rewritten): black page, lines, accent highlights */
+.sg-doc { position: absolute; left: 70px; right: 70px; padding: 34px 36px; background: #050707; border-radius: 22px; border: 1px solid var(--sg-line);
+  font: 500 38px/1.4 var(--sg-sans); color: rgba(255, 255, 255, .85); letter-spacing: -.01em; z-index: 3; }
+.sg-doc h4 { font: 700 46px var(--sg-sans); letter-spacing: -.04em; color: #fff; margin-bottom: 16px; }
+.sg-doc mark { background: color-mix(in srgb, var(--sg-acc) 85%, transparent); color: #071107; padding: 0 6px; border-radius: 4px;
+  animation: sg-mark .5s ease both; animation-delay: inherit; }
+@keyframes sg-mark { from { background: transparent; color: inherit; } }
+
+/* his money bag (shared with live-ui: a white line-art hand holding a $ bag, coins flipping in), for money he's up */
+.mbag { position: absolute; z-index: 3; animation: sg-pop .4s cubic-bezier(.2, .9, .3, 1.35) both; }
+.mbag svg { display: block; overflow: visible; filter: drop-shadow(0 0 16px rgba(255, 196, 64, .45)); }
+.mbag .bagg { transform-origin: 60px 112px; animation: sg-squash .35s ease-out both; }
+@keyframes sg-squash { 0% { transform: none; } 40% { transform: scale(1.08, .9); } 75% { transform: scale(.97, 1.04); } 100% { transform: none; } }
+.mbag .coin { transform-box: fill-box; transform-origin: center; animation: sg-coindrop .55s cubic-bezier(.5, 0, .8, .6) both; }
+@keyframes sg-coindrop { 0% { transform: translateY(-120px) scaleX(1); opacity: 0; } 15% { opacity: 1; } 30% { transform: translateY(-84px) scaleX(.15); }
+  50% { transform: translateY(-52px) scaleX(1); } 70% { transform: translateY(-24px) scaleX(.15); } 92% { transform: translateY(0) scaleX(.9); opacity: 1; }
+  100% { transform: translateY(6px) scaleX(.6); opacity: 0; } }
+.mbag .lab { position: absolute; left: 0; right: 0; text-align: center; font: 800 40px var(--sg-sans); color: var(--sg-acc); text-shadow: 0 0 18px var(--sg-glow); }
+.style-studio-glow #stage::after { content: 'a'; font-family: 'SGMono'; position: absolute; opacity: 0; }   /* loads the mono font up front */

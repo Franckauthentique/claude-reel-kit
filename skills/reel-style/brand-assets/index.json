@@ -1,0 +1,42 @@
+{
+ "_about": "the creator's library of official logos and card art (his call, Nov 19 2026). Look here FIRST whenever a reel needs an official logo, card image or seal; only go online for something that isn't here, then add it here the same turn (file + entry). Every file comes from the brand's own site or the official asset (source below). 'on' = the background it is made for (dark / light / any). Credit cards in general are illustrated with the Amex Gold card (his rule).",
+ "cards": {
+  "amex-gold": {"file": "cards/amex-gold.png", "size": [480, 304], "source": "americanexpress.com card art (v23, Nov 6 2026)", "use": "THE default image for 'a credit card' in any reel (his rule, Nov 19 2026)"},
+  "amex-platinum": {"file": "cards/amex-platinum.png", "size": [480, 304], "source": "americanexpress.com (v23, Nov 6 2026)"},
+  "amex-green": {"file": "cards/amex-green.png", "size": [315, 199], "source": "americanexpress.com (v23, Nov 6 2026)"},
+  "amex-blue-cash-everyday": {"file": "cards/amex-blue-cash-everyday.png", "size": [480, 304], "source": "americanexpress.com (v23, Nov 6 2026)"},
+  "apple-card": {"file": "cards/apple-card.png", "size": [541, 341], "source": "cut from Apple's Wallet image, support.apple.com (v31, Nov 11 2026)"},
+  "apple-card-wallet": {"file": "cards/apple-card-wallet.png", "size": [760, 636], "source": "support.apple.com Wallet image (v31, Nov 11 2026)"}
+ },
+ "logos": {
+  "american-express": {"file": "logos/amex.svg", "on": "any", "note": "blue box logo", "source": "v22 (Nov 6 2026)"},
+  "american-express-white": {"file": "logos/amex-white.svg", "on": "dark", "source": "americanexpress.com (v23)"},
+  "american-express-line": {"file": "logos/amex-line.svg", "on": "any", "note": "blue one-line wordmark", "source": "americanexpress.com (v23)"},
+  "apple": {"file": "logos/apple-black.png", "on": "light", "source": "Wikimedia Commons 'Apple logo black.svg' (v31)"},
+  "apple-white": {"file": "logos/apple-white.png", "on": "dark", "source": "Wikimedia Commons, recoloured white (v31)"},
+  "apple-card": {"file": "logos/apple-card.png", "on": "light", "source": "Wikimedia Commons 'Apple Card.svg' (v31)"},
+  "apple-card-white": {"file": "logos/apple-card-white.png", "on": "dark", "source": "Wikimedia Commons, recoloured white (v31)"},
+  "capital-one": {"file": "logos/capital-one.svg", "on": "any", "source": "capitalone.com (v41, Nov 18 2026)"},
+  "cfpb": {"file": "logos/cfpb.png", "on": "light", "source": "consumerfinance.gov header (v43, Nov 18 2026)"},
+  "discover": {"file": "logos/discover.svg", "on": "light", "note": "black letters: use on a white chip", "source": "discover.com (v41, Nov 18 2026)"},
+  "disney-plus": {"file": "logos/disneyplus.svg", "on": "any", "source": "Wikimedia Commons (v23)"},
+  "espn": {"file": "logos/espn.svg", "on": "any", "source": "Wikimedia Commons (v23)"},
+  "experian": {"file": "logos/experian.svg", "on": "any", "source": "experian.com/static/shared/logos/logo-experian.svg (v43, Nov 18 2026)"},
+  "fico": {"file": "logos/fico.svg", "on": "light", "source": "myfico.com sprite (v41, Nov 18 2026)"},
+  "fidelity-white": {"file": "logos/fidelity-white.svg", "on": "dark", "note": "white wordmark: put it on Fidelity green #368727 or a dark surface", "source": "fidelity.com mobile header (v44, Nov 18 2026)"},
+  "goldman-sachs": {"file": "logos/goldman-sachs-black.png", "on": "light", "source": "Wikimedia Commons 'Goldman Sachs 2022 Black' (v31)"},
+  "goldman-sachs-white": {"file": "logos/goldman-sachs-white.png", "on": "dark", "source": "Wikimedia Commons, recoloured white (v31)"},
+  "google": {"file": "logos/google-logo-color.png", "on": "light", "source": "live-ui pack asset"},
+  "google-white": {"file": "logos/google-logo-white.png", "on": "dark", "source": "live-ui pack asset"},
+  "hulu": {"file": "logos/hulu.svg", "on": "any", "source": "Wikimedia Commons (v23)"},
+  "irs-white": {"file": "logos/irs-white.svg", "on": "dark", "source": "irs.gov/themes/custom/pup_irs_barrio/logo.svg (v44, Nov 18 2026)"},
+  "irs": {"file": "logos/irs-black.svg", "on": "light", "source": "irs.gov (v24, Nov 8 2026)"},
+  "nasdaq": {"file": "logos/nasdaq-on-navy.png", "on": "any", "note": "a crop of nasdaq.com's header, on its navy #070a2b: show it as a navy chip", "source": "nasdaq.com (v42, Nov 18 2026)"},
+  "robinhood": {"file": "logos/robinhood.svg", "on": "dark", "source": "v22 (Nov 6 2026)"},
+  "schwab": {"file": "logos/schwab.svg", "on": "any", "note": "the blue square", "source": "schwab.com mobile header (v44, Nov 18 2026)"},
+  "sec-investor-gov": {"file": "logos/sec-investor-gov.png", "on": "light", "note": "SEC seal + Investor.gov + U.S. Securities and Exchange Commission, a crop of investor.gov's header", "source": "investor.gov (v42, Nov 18 2026)"},
+  "sofi": {"file": "logos/sofi.svg", "on": "any", "source": "v22 (Nov 6 2026)"},
+  "vanguard": {"file": "logos/vanguard-on-white.png", "on": "light", "note": "a crop of investor.vanguard.com's header, on white", "source": "investor.vanguard.com (v44, Nov 18 2026)"},
+  "vantagescore": {"file": "logos/vantagescore.svg", "on": "any", "source": "vantagescore.com (v41, Nov 18 2026)"}
+ }
+}

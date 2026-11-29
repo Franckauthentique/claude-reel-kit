@@ -1,0 +1,65 @@
+{
+ "name": "register ding",
+ "description": "A mechanical drawer clunk followed by a warm, bright bell ding with a soft shimmer tail.",
+ "duration": 1.8,
+ "layers": [
+  {
+   "type": "noise",
+   "start": 0.0,
+   "dur": 0.05,
+   "attack": 0.001,
+   "decay": 70,
+   "gain": 0.45,
+   "lowpass": 3500,
+   "highpass": 400
+  },
+  {
+   "type": "sine",
+   "freq": 110,
+   "freq_end": 80,
+   "start": 0.0,
+   "dur": 0.12,
+   "attack": 0.002,
+   "decay": 35,
+   "gain": 0.5
+  },
+  {
+   "type": "sine",
+   "freq": 2093,
+   "start": 0.06,
+   "dur": 1.7,
+   "attack": 0.002,
+   "decay": 2.8,
+   "gain": 0.55
+  },
+  {
+   "type": "sine",
+   "freq": 5230,
+   "start": 0.06,
+   "dur": 0.6,
+   "attack": 0.001,
+   "decay": 9,
+   "gain": 0.18
+  },
+  {
+   "type": "triangle",
+   "freq": 2795,
+   "start": 0.06,
+   "dur": 1.2,
+   "attack": 0.002,
+   "decay": 4,
+   "gain": 0.15,
+   "lowpass": 7000
+  },
+  {
+   "type": "noise",
+   "start": 0.06,
+   "dur": 0.015,
+   "attack": 0.0005,
+   "decay": 200,
+   "gain": 0.25,
+   "highpass": 4000,
+   "lowpass": 9000
+  }
+ ]
+}

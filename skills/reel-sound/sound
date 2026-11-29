@@ -1,0 +1,9 @@
+#!/bin/zsh
+# sound kit|cues|measure ... : launcher for reel-sound (shares reel-editor's Python)
+DIR="${0:A:h}"
+PY="$DIR/../reel-editor/.venv/bin/python"
+cmd="$1"; shift
+case "$cmd" in
+  kit|cues|measure|synth|fetch) exec "$PY" "$DIR/scripts/$cmd.py" "$@" ;;
+  *) echo "usage: sound kit [--force] | sound fetch QUERY | sound fetch --starter | sound cues <_reel> | sound measure <file> [--voice v --bed b]"; exit 1 ;;
+esac

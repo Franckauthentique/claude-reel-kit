@@ -1,0 +1,10 @@
+{"name": "sig-bell", "description": "the creator signature: dark bell ping on a C# minor chord (C#, E, G#), the sonic logo",
+ "duration": 2.5,
+ "layers": [
+  {"type": "sine", "freq": 554.4, "start": 0.0, "dur": 2.5, "attack": 0.002, "decay": 1.8, "gain": 0.7},
+  {"type": "sine", "freq": 659.3, "start": 0.0, "dur": 2.5, "attack": 0.002, "decay": 2.0, "gain": 0.45},
+  {"type": "sine", "freq": 830.6, "start": 0.0, "dur": 2.5, "attack": 0.002, "decay": 2.2, "gain": 0.4},
+  {"type": "sine", "freq": 1520, "start": 0.0, "dur": 0.6, "attack": 0.001, "decay": 9, "gain": 0.18},
+  {"type": "sine", "freq": 2772, "start": 0.0, "dur": 0.3, "attack": 0.001, "decay": 18, "gain": 0.1},
+  {"type": "sine", "freq": 277.2, "start": 0.0, "dur": 2.5, "attack": 0.004, "decay": 1.3, "gain": 0.3}
+ ]}

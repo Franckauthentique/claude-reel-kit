@@ -1,0 +1,10 @@
+{
+  "_about": "Defaults applied to every edl (the edl overrides). Human reasons live in taste.md.",
+  "defaults": {
+    "style": "franck",
+    "glass": true,
+    "caption_style": "glass",
+    "caption_y": 1400,
+    "max_pause": 0.25
+  }
+}

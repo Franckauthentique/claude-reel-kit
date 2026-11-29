@@ -1,0 +1,155 @@
+/* tier-board: ranking reels (top 3 / top 5 / S-D tiers), from a QOVES tier-list reel (refs/qoves-DfTeuSYK23y).
+   His cutout on one flat cool studio ground, a calm pastel board that fills on his words, the #1 kept as a "?" until
+   the reveal, clinical measuring callouts, a cursor that drags each item into its row. Our own pieces: no copied
+   layout, logo or asset. Prefix tb-. No z-index anywhere: "front": true must keep his cutout over the board. */
+@font-face { font-family: 'TBSans'; src: url('__STYLE__/assets/Inter-var.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'TBMono'; src: url('__STYLE__/assets/JetBrainsMono-500.woff2') format('woff2'); font-weight: 500; }   /* his caption font */
+@font-face { font-family: 'TBSerif'; font-style: italic; src: url('__STYLE__/assets/InstrumentSerif-Italic.woff2') format('woff2'); }
+
+.style-tier-board {
+  --tb-ground: #a3b9be;          /* dusty steel blue studio ground (ref #a5bdc1); .tb-sand switches it */
+  --tb-ground-hi: #b4c8cc;
+  --tb-ink: #14222a;
+  --tb-ink2: rgba(20, 34, 42, .72);
+  --tb-paper: #f7f8f6;
+  --tb-lane: rgba(255, 255, 255, .16);
+  --tb-lane-line: rgba(255, 255, 255, .45);
+  /* the heat ramp, top row to bottom row (rose, sand, butter, lemon, lime) */
+  --tb-1: #e07a86; --tb-2: #e8c48c; --tb-3: #f0e391; --tb-4: #f3f59a; --tb-5: #cdf29a; --tb-6: #b9e8c4;
+  --tb-sans: 'TBSans', -apple-system, 'Helvetica Neue', sans-serif;
+  --tb-mono: 'TBMono', ui-monospace, monospace;
+  --tb-serif: 'TBSerif', 'Times New Roman', serif;
+}
+.style-tier-board .tb-sand, .style-tier-board.tb-sand { --tb-ground: #cfc6b8; --tb-ground-hi: #ddd5c8; }
+
+/* ---------- the studio ground: flat, a touch lighter behind his head. Every beat starts with it + "front": true ---------- */
+.tb-ground { position: absolute; inset: 0; display: block;
+  background: radial-gradient(70% 45% at 50% 62%, var(--tb-ground-hi), transparent 70%), var(--tb-ground); }
+
+/* ---------- captions: his mono, white, on his chest; the emphasis word turns serif italic (the ref's caption voice) ---------- */
+.style-tier-board #capbox { display: none !important; }
+.style-tier-board #cap { gap: 0 12px; }
+.style-tier-board #cap .w { font-family: var(--tb-mono); font-weight: 500; font-size: 42px; letter-spacing: .01em; line-height: 1.32; color: #fff;
+  text-shadow: 0 1px 3px rgba(20, 34, 42, .5), 0 0 10px rgba(20, 34, 42, .28); }
+.style-tier-board #cap .w.now { color: #fff; }
+.style-tier-board #cap .w.emph { font-family: var(--tb-serif); font-style: italic; font-weight: 400; font-size: 78px; line-height: 1; letter-spacing: -.01em; color: #fff; }
+
+/* ---------- the board: rows = a rank badge + a frosted lane ---------- */
+.tb-board { position: absolute; left: 70px; top: 280px; width: 560px; font-family: var(--tb-sans); color: var(--tb-ink); }
+.tb-row { position: relative; display: flex; gap: 12px; height: 104px; margin-bottom: 12px; --c: var(--tb-1);
+  animation: tb-row .5s cubic-bezier(.2, .8, .2, 1) both; }
+.tb-row:nth-child(2) { --c: var(--tb-2); animation-delay: .08s; }
+.tb-row:nth-child(3) { --c: var(--tb-3); animation-delay: .16s; }
+.tb-row:nth-child(4) { --c: var(--tb-4); animation-delay: .24s; }
+.tb-row:nth-child(5) { --c: var(--tb-5); animation-delay: .32s; }
+.tb-row:nth-child(6) { --c: var(--tb-6); animation-delay: .40s; }
+.tb-row > b { flex: none; width: 104px; border-radius: 18px; background: var(--c); display: grid; place-items: center;
+  font: 500 40px var(--tb-mono); letter-spacing: -.04em; color: var(--tb-ink);
+  animation: tb-fill .5s ease both; animation-delay: inherit; }
+.tb-row > div { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 6px; border-radius: 18px;
+  background: var(--tb-lane); border: 1.5px solid var(--tb-lane-line); }
+@keyframes tb-row { from { opacity: 0; transform: translateX(-26px); } }
+@keyframes tb-fill { from { background: rgba(255, 255, 255, .28); color: transparent; } }
+.tb-board.still .tb-row, .tb-board.still .tb-row > b { animation: none; }   /* the board already on screen from the beat before */
+.tb-board .tb-row.dim { animation: tb-dim .4s ease both; }
+@keyframes tb-dim { to { opacity: .42; } }
+
+/* Timing: every timed piece is a leaf that takes its own delay (data-at, or an inline animation-delay); the pieces that
+   follow a gesture wait inside their keyframes, so they share the gesture's delay. */
+/* the lane flashes its row colour as an item lands: <div class='hit'> with the drop's delay */
+.tb-row > div.hit { animation: tb-hit 1.2s ease both; }
+@keyframes tb-hit { 0%, 45% { background: var(--tb-lane); border-color: var(--tb-lane-line); }
+  58% { background: color-mix(in srgb, var(--c) 72%, transparent); border-color: var(--c); } }
+/* the winning badge: <b class='win'> with the reveal's delay; ring + glow once the winner has landed */
+.tb-board .tb-row > b.win { animation: tb-win 1.3s ease both; }
+@keyframes tb-win { 0%, 55% { box-shadow: none; } to { box-shadow: 0 0 0 6px rgba(255, 255, 255, .6), 0 0 46px color-mix(in srgb, var(--c) 85%, transparent); } }
+.tb-board .tb-row > b.won { animation: none; box-shadow: 0 0 0 6px rgba(255, 255, 255, .6), 0 0 46px color-mix(in srgb, var(--c) 85%, transparent); }   /* already won (later beats) */
+/* tier boards (S A B C D) hold 2-3 items a row: smaller chips */
+.tb-board.tier .tb-chip { height: 74px; padding: 0 16px; font-size: 32px; }
+.tb-board.tier .tb-q { width: 74px; height: 74px; }
+
+/* ---------- items in a lane ---------- */
+.tb-chip { flex: none; display: flex; align-items: center; gap: 12px; height: 86px; padding: 0 22px; border-radius: 14px; background: var(--tb-paper);
+  font: 600 38px var(--tb-sans); letter-spacing: -.03em; color: var(--tb-ink); white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(20, 34, 42, .16); }
+.tb-chip img { height: 50px; width: auto; display: block; }
+.tb-chip.sq { width: 86px; padding: 0; justify-content: center; overflow: hidden; }   /* a square logo tile (tier boards with 2-3 per row) */
+.tb-chip.sq img { height: 100%; width: 100%; object-fit: cover; }
+/* the drop: the cursor carries it in from (--fx, --fy) px away, it lands with a little settle; the cursor lets go and fades */
+.tb-chip.drop { position: relative; animation: tb-drop .62s cubic-bezier(.3, .7, .2, 1) both; }
+@keyframes tb-drop { 0% { opacity: 0; transform: translate(var(--fx, 300px), var(--fy, -120px)) scale(1.3) rotate(-5deg); }
+  12% { opacity: 1; } 82% { transform: translate(0, 0) scale(1.05) rotate(0); } 100% { transform: none; } }
+.tb-chip.drop::after { content: ''; position: absolute; right: -26px; bottom: -34px; width: 46px; height: 46px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 9.5-6.6 1.3 3.9 7.3-2.9 1.5-3.9-7.4L4 18.6z' fill='%23fff' stroke='%2314222a' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 3px 5px rgba(20, 34, 42, .35)); animation: tb-let 1.1s ease both; animation-delay: inherit; }
+@keyframes tb-let { 0%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(26px, 18px); } }
+
+/* the #1 still hidden: a dashed "?" slot that breathes */
+.tb-q { flex: none; width: 86px; height: 86px; border-radius: 14px; border: 2px dashed rgba(20, 34, 42, .38); display: grid; place-items: center;
+  font: 500 48px var(--tb-mono); color: var(--tb-ink2); animation: tb-q 1.3s ease-in-out 6 alternate both; }
+@keyframes tb-q { from { opacity: .55; transform: scale(.96); } to { opacity: 1; transform: scale(1.04); } }
+/* the reveal: the "?" folds away, the winner stamps in with a ring */
+.tb-q.gone { animation: tb-gone .35s ease both; overflow: hidden; }
+@keyframes tb-gone { 60% { opacity: 0; transform: scale(.5); filter: blur(6px); width: 86px; border-width: 2px; }
+  to { opacity: 0; width: 0; border-width: 0; margin-right: -10px; } }
+.tb-chip.reveal { position: relative; animation: tb-stamp .8s cubic-bezier(.2, .9, .3, 1.4) both; }   /* same delay as its .tb-q.gone */
+@keyframes tb-stamp { 0%, 38% { opacity: 0; transform: scale(1.7); filter: blur(8px); } 100% { opacity: 1; transform: none; filter: none; } }
+.tb-chip.reveal::before { content: ''; position: absolute; inset: -6px; border-radius: 18px; border: 3px solid #fff;
+  animation: tb-ring 1.1s ease-out both; animation-delay: inherit; }
+@keyframes tb-ring { 0%, 50% { opacity: 0; transform: scale(.9); } 52% { opacity: 1; } to { opacity: 0; transform: scale(1.35); } }
+
+/* ---------- spec label: uppercase mono facts under the board, typed in (style.js splits data-type) ---------- */
+.tb-spec { position: absolute; left: 70px; font: 500 30px/1.3 var(--tb-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--tb-ink); white-space: pre; }
+.tb-spec small { display: block; color: var(--tb-ink2); font-size: inherit; }
+.tb-spec i { font-style: normal; animation: tb-type .01s steps(1) both; }
+@keyframes tb-type { from { opacity: 0; } }
+
+/* ---------- the contender: a big paper tile with the real thing (name in serif italic, or its real art) ---------- */
+.tb-hero { position: absolute; left: 650px; top: 280px; width: 360px; padding: 34px 34px 38px; border-radius: 28px; background: var(--tb-paper);
+  color: var(--tb-ink); font-family: var(--tb-sans); box-shadow: 0 30px 60px rgba(20, 34, 42, .22); transform-origin: 0 50%;
+  animation: tb-hero .55s cubic-bezier(.2, .8, .2, 1) both; }
+.tb-hero small { display: block; font: 500 26px/1.3 var(--tb-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--tb-ink2); }
+.tb-hero b { display: block; margin-top: 14px; font: 400 92px/.95 var(--tb-serif); font-style: italic; letter-spacing: -.02em; }
+.tb-hero img { display: block; width: 100%; margin-top: 18px; border-radius: 14px; }
+@keyframes tb-hero { from { opacity: 0; transform: translateY(30px) scale(.94); filter: blur(8px); } }
+/* the tile shrinks toward its row while the chip drops in (give .tb-hero.go and the chip the same delay) */
+.tb-hero.go { animation: tb-go .4s cubic-bezier(.5, 0, .7, .4) both; }
+@keyframes tb-go { to { opacity: 0; transform: translate(var(--tx, -458px), var(--ty, 164px)) scale(.25); filter: blur(4px); } }
+.tb-hero.still { animation: none; }
+/* next contender: a slider line with a knob sweeps across the tile, the new one behind it */
+.tb-hero.wipe { display: grid; padding: 0; animation: none; }   /* its delay (data-at) passes to the sweep */
+.tb-hero.wipe > div { grid-area: 1 / 1; padding: 34px 34px 38px; border-radius: 28px; background: var(--tb-paper); }
+.tb-hero.wipe > div + div { clip-path: inset(0 100% 0 0); animation: tb-wipe .9s cubic-bezier(.6, 0, .3, 1) both; animation-delay: inherit; }
+.tb-hero.wipe > i { grid-area: 1 / 1; justify-self: start; width: 3px; margin: -24px 0; background: #fff; box-shadow: 0 0 10px rgba(20, 34, 42, .3);
+  animation: tb-bar .9s cubic-bezier(.6, 0, .3, 1) both; animation-delay: inherit; }
+.tb-hero.wipe > i::after { content: ''; position: absolute; top: 50%; left: -13px; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 8px rgba(20, 34, 42, .35); }
+@keyframes tb-wipe { to { clip-path: inset(0 0 0 0); } }
+@keyframes tb-bar { from { transform: translateX(0); opacity: 1; } 92% { opacity: 1; } to { transform: translateX(360px); opacity: 0; } }
+
+/* ---------- measuring callout: a ring on the point, a leader that draws, two short lines of fact ---------- */
+.tb-call { position: absolute; left: var(--x); top: var(--y); font-family: var(--tb-sans); color: var(--tb-ink); }
+.tb-call > i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--tb-ink); box-sizing: border-box;
+  animation: tb-dot .35s cubic-bezier(.2, .9, .3, 1.4) both; animation-delay: inherit; }
+.tb-call > s { position: absolute; left: 11px; top: -1.5px; width: var(--len, 90px); height: 0; border-top: 3px dotted var(--tb-ink); transform-origin: 0 0;
+  animation: tb-lead .55s ease both; animation-delay: inherit; }
+.tb-call > span { position: absolute; left: calc(var(--len, 90px) + 24px); top: -24px; font: 600 40px/1.12 var(--tb-sans); letter-spacing: -.03em; white-space: nowrap;
+  animation: tb-lbl .75s ease both; animation-delay: inherit; }
+.tb-call > span em { display: block; font: 500 28px/1.3 var(--tb-mono); font-style: normal; letter-spacing: .04em; text-transform: uppercase; color: var(--tb-ink2); }
+.tb-call.l > s { left: auto; right: 11px; transform-origin: 100% 0; }
+.tb-call.l > span { left: auto; right: calc(var(--len, 90px) + 24px); text-align: right; }
+/* .d: the leader drops straight down from the point and the label sits under it, centred */
+.tb-call.d > s { left: -1.5px; top: 11px; width: 0; height: var(--len, 60px); border-top: 0; border-left: 3px dotted var(--tb-ink); transform-origin: 0 0; animation-name: tb-leadv; }
+.tb-call.d > span { left: 0; top: calc(var(--len, 60px) + 20px); transform: translateX(-50%); text-align: center; animation-name: tb-lblc; }
+@keyframes tb-leadv { 0%, 27% { transform: scaleY(0); } 100% { transform: none; } }
+@keyframes tb-lblc { 0%, 47% { opacity: 0; transform: translate(-50%, 8px); } 100% { opacity: 1; transform: translateX(-50%); } }
+@keyframes tb-dot { from { opacity: 0; transform: scale(0); } }
+@keyframes tb-lead { 0%, 27% { transform: scaleX(0); } 100% { transform: none; } }
+@keyframes tb-lbl { 0%, 47% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
+/* a bracket around a region (a line of a real page, a figure on a card): draws from the corner */
+.tb-brk { position: absolute; border: 3px solid var(--tb-ink); border-top: 0; border-radius: 0 0 8px 8px; animation: tb-brk .5s ease both; }
+@keyframes tb-brk { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* ---------- the finale: him gone (no "front"), the board glides to the centre and grows ---------- */
+.tb-board.centre { animation: tb-centre .9s cubic-bezier(.6, 0, .2, 1) both; transform-origin: 0 0; }
+@keyframes tb-centre { to { transform: translate(var(--cx, 120px), var(--cy, 300px)) scale(var(--cs, 1.25)); } }   /* 560 px x 1.25, centred */

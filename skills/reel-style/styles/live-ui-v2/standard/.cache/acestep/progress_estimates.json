@@ -1,0 +1,1 @@
+{"records": [{"device": "mps", "infer_steps": 8, "batch_size": 1, "duration_sec": 60.0, "duration_bucket": "short", "per_step_sec": 0.39389586448669434, "updated_at": 1795621770.405963}], "updated_at": 1795621770.405965}

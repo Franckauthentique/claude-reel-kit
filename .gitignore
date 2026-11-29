@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+skills/reel-editor/models/
+skills/reel-editor/tools/cutout
+skills/reel-editor/tools/track
+skills/reel-style/styles/*/standard/face

@@ -1,0 +1,6 @@
+[
+ {"note": "a real page in a glass frame, a line lit in khaki", "layout": "pop", "dur": 3,
+  "html": "<div class='lg-page' style='top:250px'><div class='url'>irs.gov</div><div class='pg' style='height:300px;background:#fff'></div></div>"},
+ {"note": "the one big number", "layout": "broll", "dur": 3,
+  "html": "<div class='lg-big' style='top:600px'><b>$12,500</b><small>PAR AN</small></div>"}
+]

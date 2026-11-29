@@ -1,0 +1,7 @@
+{"name": "sig-riser", "description": "the creator signature: dark 1.5 s swell that lands on the beat at 1.5 s (put the cue 1.5 s before the hit), noise plus a C# glide up an octave",
+ "duration": 1.55,
+ "layers": [
+  {"type": "pink", "start": 0.0, "dur": 1.5, "attack": 1.45, "decay": 0, "gain": 0.8, "highpass": 300, "lowpass": 5000},
+  {"type": "saw", "freq": 138.6, "freq_end": 277.2, "start": 0.0, "dur": 1.5, "attack": 1.4, "decay": 0, "gain": 0.25, "lowpass": 1800},
+  {"type": "sine", "freq": 277.2, "freq_end": 554.4, "start": 0.3, "dur": 1.2, "attack": 1.1, "decay": 0, "gain": 0.3}
+ ]}

@@ -1,0 +1,73 @@
+[
+ {
+  "note": "hook: small line + one huge glowing word over him (kinetic, like 'kill their REACH')",
+  "layout": "full",
+  "dur": 3,
+  "say": "ta banque te",
+  "html": "<div class='sg-kin' style='top:300px'><small>Ta banque te paie</small><b class='acc'>0,01 %</b></div>"
+ },
+ {
+  "note": "numbered list card: the current item lit in the accent, the next ones blurred (5 Content Types)",
+  "layout": "full",
+  "dur": 3,
+  "say": "numéro trois",
+  "html": "<div class='sg-card' style='top:250px'><div class='sg-t'>5 cartes <b>pour débuter</b></div><div class='sg-list'><div><em>01</em>Secured card</div><div><em>02</em>Student card</div><div class='on'><em>03</em>Cash back sans frais</div><div class='dim'><em>04</em>Store card</div><div class='dim'><em>05</em>Charge card</div></div></div>"
+ },
+ {
+  "note": "graph card: title with an accent word, axes, the line draws itself, a pill at the end",
+  "layout": "full",
+  "dur": 3,
+  "say": "ton score monte",
+  "html": "<div class='sg-card' style='top:250px'><div class='sg-row' style='justify-content:space-between'><div class='sg-t' style='font-size:44px'>Ton score, <b>12 mois</b></div><span class='sg-pill'>+120 pts</span></div><div class='sg-graph' data-pts='0,92 25,86 45,70 65,40 85,18 100,6' data-w='780' data-h='300' data-x='Mois 1|Mois 6|Mois 12' style='margin-top:20px'></div></div>"
+ },
+ {
+  "note": "dot swarm + legend: a crowd where some light up (who gets approved)",
+  "layout": "full",
+  "dur": 3,
+  "say": "la plupart sont *approuvés*",
+  "html": "<div class='sg-legend' style='position:absolute;left:0;right:0;top:250px;justify-content:center'><span class='on'>Approuvés</span><span>Refusés</span></div><div class='sg-swarm' data-n='34' data-on='22' data-hollow='0.5' style='left:150px;top:340px;width:780px;height:520px'></div>"
+ },
+ {
+  "note": "black-and-white freeze with one big serif word (Exactly)",
+  "layout": "full",
+  "dur": 3,
+  "bg_filter": "grayscale(1) contrast(1.12) brightness(.82)",
+  "say": "exactement",
+  "html": "<div class='sg-serif' style='top:330px'>Exactement</div>"
+ },
+ {
+  "note": "three examples in dashed frames with glowing titles (formats / options)",
+  "layout": "full",
+  "dur": 3,
+  "say": "trois options",
+  "html": "<div class='sg-reels' style='top:250px'><div class='sg-reel'><b>Cash back</b><div class='fr'><div style='display:flex;align-items:center;justify-content:center;font-size:96px;line-height:0;color:#fff'><i data-icon='coin'></i></div></div><small>1,5 % partout</small></div><div class='sg-reel' style='animation-delay:.15s'><b>Points</b><div class='fr'><div style='display:flex;align-items:center;justify-content:center;font-size:96px;line-height:0;color:#fff'><i data-icon='plane'></i></div></div><small>voyages</small></div><div class='sg-reel' style='animation-delay:.3s'><b>0 % APR</b><div class='fr'><div style='display:flex;align-items:center;justify-content:center;font-size:96px;line-height:0;color:#fff'><i data-icon='percent'></i></div></div><small>15 mois</small></div></div>"
+ },
+ {
+  "note": "neon funnel: three glowing layers (attention, trust, the offer)",
+  "layout": "full",
+  "dur": 3,
+  "say": "le vrai entonnoir",
+  "html": "<div class='sg-funnel' style='top:240px'><div style='--c:#4d8dff'>Ta carte de départ<small>tu construis ton historique</small></div><div style='--c:#9b6bff;animation-delay:.15s'>Ton score monte<small>paiements à temps</small></div><div style='--c:var(--sg-acc);animation-delay:.3s'>Les meilleures cartes</div></div>"
+ },
+ {
+  "note": "amber variant: shifting bars card with a timer and an avatar (Shifting Beliefs)",
+  "layout": "full",
+  "dur": 3,
+  "say": "ce qui compte",
+  "html": "<div class='sg-amber'><div class='sg-card' style='top:250px'><div class='sg-h'>Ton score <b>FICO</b></div><span class='sg-time'>35 %</span><div class='sg-bars'><div class='sg-bar'><span>Paiements à temps</span><i style='--w:92%;--c:#ffd23f'></i></div><div class='sg-bar'><span>Utilisation</span><i style='--w:70%;--c:#4d8dff;animation-delay:.12s'></i></div><div class='sg-bar'><span>Âge du crédit</span><i style='--w:45%;--c:#3cf07a;animation-delay:.24s'></i></div><div class='sg-bar'><span>Nouvelles demandes</span><i style='--w:25%;--c:#9b6bff;animation-delay:.36s'></i></div></div></div></div>"
+ },
+ {
+  "note": "STEP 1 kinetic with a two-step progress line",
+  "layout": "full",
+  "dur": 3,
+  "say": "première étape",
+  "html": "<div class='sg-kin' style='top:960px'><small>d'abord</small><b>ÉTAPE 1</b><div class='sg-dots'><i class='on'>1</i><span></span><i>2</i></div></div>"
+ },
+ {
+  "note": "amber: numbered step card with a dashed selection on one option (The Offer)",
+  "layout": "full",
+  "dur": 3,
+  "say": "laquelle choisir",
+  "html": "<div class='sg-amber'><div class='sg-card' style='top:250px'><div class='sg-row'><span class='sg-tag'>05</span><div class='sg-h'>Le <b>choix</b></div></div><div class='sg-opts'><div><div class='ph'><i data-icon='card'></i></div>Débit</div><div class='on'><div class='ph'><i data-icon='card'></i></div>Crédit</div><div><div class='ph'><i data-icon='bank'></i></div>Prêt</div></div></div></div>"
+ }
+]

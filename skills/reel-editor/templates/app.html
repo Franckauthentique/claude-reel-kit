@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel App</title>
+<style>
+@font-face { font-family: Montserrat; src: url("/fonts/Montserrat-Variable.ttf"); font-weight: 100 900; }
+@font-face { font-family: Montserrat; src: url("/fonts/Montserrat-Italic-Variable.ttf"); font-weight: 100 900; font-style: italic; }
+/* one dark studio look on purpose, like his Style Menu and the Studio: his reels live on black */
+:root { --bg: #0b0b0d; --card: #151518; --card2: #1c1c20; --line: #2a2a2e; --ink: #f3f1ea; --dim: #9a988f; --acc: #ffd23f;
+  --acc-ink: #141108; --ok: #35f08a; --ok-ink: #06210f; --warn: #ffb43a; --bad: #ff5a4f; --claude: #c99cff; --free: #35f08a; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Montserrat, -apple-system, "Helvetica Neue", sans-serif; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: var(--card2); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; cursor: pointer; font-weight: 600; }
+button:hover:not(:disabled) { border-color: #4a4a52; }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-weight: 800; }
+button.go { background: var(--ok); border-color: var(--ok); color: var(--ok-ink); font-weight: 800; }
+button.claude { background: var(--claude); border-color: var(--claude); color: #1b0f2a; font-weight: 800; }
+button.ghost { background: none; border-color: transparent; color: var(--dim); }
+button.big { padding: 13px 24px; font-size: 16px; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+input[type=text], textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; }
+textarea { resize: vertical; min-height: 70px; }
+.dim { color: var(--dim); }
+.small { font-size: 13px; }
+header.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; padding: 14px max(16px, calc((100vw - 1180px) / 2));
+  background: rgba(11,11,13,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.logo { font-weight: 900; font-size: 20px; letter-spacing: -.02em; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.logo i { width: 28px; height: 28px; border-radius: 8px; background: var(--acc); display: inline-grid; place-items: center; }
+.logo i::after { content: ''; border-left: 11px solid var(--acc-ink); border-top: 7px solid transparent; border-bottom: 7px solid transparent; margin-left: 3px; }
+nav.links { display: flex; gap: 6px; }
+nav.links a { text-decoration: none; padding: 7px 13px; border-radius: 999px; color: var(--dim); font-weight: 600; font-size: 14px; }
+nav.links a.on { background: var(--card2); color: var(--ink); }
+.spacer { flex: 1; }
+main { max-width: 1180px; margin: 0 auto; padding: 26px 16px 90px; }
+h1 { font-size: 36px; font-weight: 900; letter-spacing: -.02em; margin: 0 0 6px; }
+h2 { font-size: 22px; font-weight: 800; margin: 0 0 4px; letter-spacing: -.01em; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); margin: 0 0 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-bottom: 20px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--card2); border: 1px solid var(--line); white-space: nowrap; }
+.chip.final { color: var(--ok); border-color: rgba(53,240,138,.4); }
+.chip.draft { color: var(--acc); border-color: rgba(255,210,63,.35); }
+.chip.busy { color: var(--claude); border-color: rgba(201,156,255,.4); }
+.chip.bad { color: var(--bad); border-color: rgba(255,90,79,.4); }
+.chip.free { color: var(--free); border-color: rgba(53,240,138,.4); }
+.chip.paid { color: var(--claude); border-color: rgba(201,156,255,.45); }
+
+/* home */
+.drop { border: 2px dashed #3a3a40; border-radius: 22px; padding: 30px 22px; text-align: center; transition: border-color .15s, background .15s; }
+.drop.over { border-color: var(--acc); background: rgba(255,210,63,.06); }
+.drop h2 { font-size: 26px; }
+.drop .row { justify-content: center; margin-top: 16px; }
+.pathrow { display: flex; gap: 8px; margin-top: 16px; max-width: 640px; margin-inline: auto; }
+.strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 8px; }
+.imsg { flex: none; width: 120px; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; border-radius: 12px; }
+.imsg img, .imsg .ph { width: 120px; height: 160px; object-fit: cover; border-radius: 12px; display: block; background: var(--card2); border: 1px solid var(--line); }
+.imsg:hover img { border-color: var(--acc); }
+.imsg span { display: block; font-size: 12px; color: var(--dim); margin-top: 5px; font-weight: 500; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.proj { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; text-decoration: none; display: block; transition: border-color .15s, transform .15s; }
+.proj:hover { border-color: #4a4a52; transform: translateY(-2px); }
+.proj .th { aspect-ratio: 9 / 13; background: var(--card2) center / cover no-repeat; position: relative; }
+.proj .th .chip { position: absolute; left: 10px; bottom: 10px; background: rgba(11,11,13,.82); }
+.proj .meta { padding: 11px 13px 13px; }
+.proj b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj small { color: var(--dim); font-size: 12px; }
+.empty { color: var(--dim); padding: 30px; text-align: center; grid-column: 1 / -1; }
+
+/* project */
+.phead { display: flex; gap: 18px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px; }
+.phead .row { justify-content: flex-end; }
+.back { text-decoration: none; color: var(--dim); font-weight: 600; font-size: 14px; display: inline-block; margin-bottom: 8px; }
+.steps { display: grid; gap: 20px; }
+.stepnum { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--acc); color: var(--acc-ink); font-weight: 900; font-size: 14px; margin-right: 10px; flex: none; }
+.step h2 { display: flex; align-items: center; }
+.bar { height: 8px; border-radius: 4px; background: var(--card2); overflow: hidden; margin: 12px 0 8px; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--acc); transition: width .5s; }
+.bar.claude > i { background: var(--claude); }
+.lines { font: 12px/1.55 ui-monospace, Menlo, monospace; color: var(--dim); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; max-height: 210px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+.transcript { max-height: 260px; overflow: auto; line-height: 1.75; font-size: 15px; padding-right: 6px; }
+.transcript .ln { display: block; margin-bottom: 4px; }
+.transcript .t { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 8px; }
+.looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.look { background: var(--card2); border: 2px solid var(--line); border-radius: 18px; padding: 14px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 9px; font-weight: 400; border-radius: 18px; }
+.look:hover { border-color: #4a4a52; }
+.look.sel { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(255,210,63,.18); }
+.look .shot { width: 100%; aspect-ratio: 900 / 414; object-fit: cover; object-position: top; border-radius: 11px; background: var(--bg); display: block; }
+.look .shot.strip { aspect-ratio: 920 / 400; object-fit: contain; background: #151518; }
+.look b { font-size: 17px; font-weight: 800; }
+.look code { color: var(--acc); font-size: 12px; font-weight: 700; }
+.look p { margin: 0; color: #cfcdc4; font-size: 13px; line-height: 1.45; }
+.look .mini { display: flex; gap: 6px; overflow-x: auto; }
+.look .mini button { padding: 0; border: 0; background: none; border-radius: 8px; flex: none; }
+.look .mini img { width: 44px; height: 70px; object-fit: cover; border-radius: 8px; display: block; border: 1px solid var(--line); }
+.look .mini img.land { width: 90px; height: 50px; }
+.look .lab { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); font-weight: 700; }
+.words { line-height: 2.25; font-size: 16px; max-height: 300px; overflow: auto; padding: 4px; }
+.words .w { padding: 3px 5px; border-radius: 6px; cursor: pointer; }
+.words .w:hover { background: rgba(255,255,255,.08); }
+.words .w.big { background: #fffdd0; color: #00441B; font-family: Didot, "Bodoni 72", serif; font-style: italic; font-weight: 700; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-weight: 700; margin-bottom: 6px; }
+.field .hint { color: var(--dim); font-size: 13px; margin-top: 5px; }
+.split2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.costnote { border-radius: 14px; padding: 11px 14px; font-size: 14px; margin-bottom: 16px; }
+.costnote.free { background: rgba(53,240,138,.08); border: 1px solid rgba(53,240,138,.3); }
+.costnote.paid { background: rgba(201,156,255,.08); border: 1px solid rgba(201,156,255,.35); }
+.vids { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+.vids figure { margin: 0; }
+.vids video { width: 260px; aspect-ratio: 9 / 16; background: #000; border-radius: 14px; display: block; }
+.vids figcaption { color: var(--dim); font-size: 13px; margin-top: 6px; font-weight: 600; }
+.checkbox { flex: 1; min-width: 260px; }
+.prob { font-size: 13px; padding: 7px 10px; border-radius: 9px; background: var(--card2); margin-bottom: 6px; }
+.prob b { color: var(--warn); }
+.okline { color: var(--ok); font-weight: 700; }
+.badline { color: var(--bad); font-weight: 700; }
+.stepper { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.stepper span { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--card2); color: var(--dim); border: 1px solid var(--line); }
+.stepper span.on { color: var(--acc-ink); background: var(--acc); border-color: var(--acc); }
+.stepper span.done { color: var(--ok); border-color: rgba(53,240,138,.4); }
+
+/* overlays */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.78); display: none; align-items: center; justify-content: center; z-index: 20; padding: 24px; }
+.modal.open { display: flex; }
+.modal .box { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; max-width: 560px; width: 100%; max-height: 92vh; overflow: auto; }
+.modal .media { max-width: min(1100px, 96vw); max-height: 90vh; position: relative; }
+.modal .media img, .modal .media video { max-width: 100%; max-height: 86vh; border-radius: 14px; display: block; }
+.modal .close { position: absolute; top: -14px; right: -14px; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: var(--card2); }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--acc); color: var(--acc-ink); padding: 12px 18px; border-radius: 14px; font-weight: 700; display: none; z-index: 30; max-width: min(640px, 92vw); text-align: center; }
+.toast.err { background: var(--bad); color: #fff; }
+.update { background: rgba(255,210,63,.1); border: 1px solid rgba(255,210,63,.4); border-radius: 14px; padding: 10px 14px; margin-bottom: 18px; display: none; }
+.help h2 { margin-top: 26px; }
+.help li { margin-bottom: 8px; }
+.cost { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.cost .card { margin: 0; }
+footer { color: var(--dim); font-size: 12px; text-align: center; padding: 20px; }
+@media (max-width: 760px) { .split2 { grid-template-columns: 1fr; } h1 { font-size: 28px; } .vids video { width: 100%; max-width: 300px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#/"><i></i>Reel</a>
+  <nav class="links"><a href="#/" data-nav="home">Projects</a><a href="#/help" data-nav="help">How it works</a></nav>
+  <span class="spacer"></span>
+  <button class="primary" id="newbtn">New reel</button>
+</header>
+<main id="main"></main>
+<footer>Reel app <span id="ver">__VERSION__</span> · runs on your Mac · <a href="#/help">How it works</a></footer>
+<input type="file" id="filepick" accept="video/*,.mov,.mp4,.m4v" multiple hidden>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div class="modal" id="viewer"><div class="media"><button class="close" id="vclose" aria-label="Close">&#10005;</button><div id="vbody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = t => { t = Math.max(0, +t || 0); const m = Math.floor(t / 60); return `${m}:${String(Math.floor(t % 60)).padStart(2, '0')}`; };
+const api = async (path, body, opts = {}) => {
+  const r = await fetch(path, body === undefined ? opts : { method: 'POST', body: body instanceof Blob ? body : JSON.stringify(body), ...opts });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  j._status = r.status; j._ok = r.ok; return j;
+};
+function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', err ? 6000 : 2600); }
+function modal(html) { $('mbox').innerHTML = html; $('modal').classList.add('open'); return $('mbox'); }
+function closeModal() { $('modal').classList.remove('open'); }
+$('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
+function view(kind, src) {
+  $('vbody').innerHTML = kind === 'video' ? `<video src="${esc(src)}" controls autoplay playsinline></video>` : `<img src="${esc(src)}" alt="">`;
+  $('viewer').classList.add('open');
+}
+function closeViewer() { $('vbody').innerHTML = ''; $('viewer').classList.remove('open'); }
+$('vclose').onclick = closeViewer; $('viewer').onclick = e => { if (e.target === $('viewer')) closeViewer(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeViewer(); closeModal(); } });
+
+const STATUS = { final: ['Final', 'final'], draft: ['Draft', 'draft'], new: ['New', 'draft'], transcribing: ['Transcribing', 'busy'],
+  rendering: ['Rendering', 'busy'], 'with Claude': ['With Claude', 'busy'], stopped: ['Stopped', 'bad'] };
+const chip = s => { const [t, c] = STATUS[s] || [s, 'draft']; return `<span class="chip ${c}">${esc(t)}</span>`; };
+
+// ---------- routing ----------
+let route = '', timer = null;
+function go(h) { location.hash = h; }
+addEventListener('hashchange', router);
+function router() {
+  clearTimeout(timer); closeModal();
+  const h = location.hash.replace(/^#/, '') || '/';
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', (a.dataset.nav === 'help') === h.startsWith('/help') && !h.startsWith('/p/')));
+  const m = h.match(/^\/p\/([^/]+)(\/validate)?$/);
+  if (m) return openProject(decodeURIComponent(m[1]), !!m[2]);
+  if (h.startsWith('/help')) return showHelp();
+  route = 'home'; P = null; showHome();
+}
+
+// ---------- home ----------
+let HOME = { list: null };
+async function showHome() {
+  $('main').innerHTML = `<div class="update" id="update"></div>
+    <section class="card drop" id="drop">
+      <h2>New reel</h2>
+      <p class="dim" style="margin:4px 0 0">Drop a video here, or pick one. It's copied into Claude Records and transcribed on your Mac (free).
+        Filmed your takes as separate clips? Drop or pick them all at once: they become one reel, joined in name order, and Claude keeps the last clean take of each line.</p>
+      <div class="row"><button class="primary big" id="pick">Choose videos</button></div>
+      <div class="pathrow"><input type="text" id="path" placeholder="Or paste the path of a video (an iMessage attachment, a file in Downloads...)"><button id="pathgo">Add</button></div>
+      <div id="upl" class="small dim" style="margin-top:10px"></div>
+    </section>
+    <section class="card" id="imsgcard" style="display:none"><h3>Recent videos from iMessage</h3><div class="strip" id="imsg"></div></section>
+    <section><div class="row" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">Your reels</h3><span class="small dim" id="rec"></span></div>
+    <div class="grid" id="projects"><div class="empty">Loading…</div></div></section>`;
+  wireDrop(); checkUpdate(); loadProjects(); loadImessage();
+}
+async function loadProjects() {
+  if (route !== 'home') return;
+  const j = await api('/api/projects'); HOME.list = j.projects || [];
+  if (!$('projects')) return;
+  $('rec').textContent = j.records || '';
+  $('projects').innerHTML = HOME.list.length ? HOME.list.map(p => `<a class="proj" href="#/p/${encodeURIComponent(p.id)}" data-id="${esc(p.id)}">
+      <div class="th" style="background-image:url('${p.thumb}')">${chip(p.status)}</div>
+      <div class="meta"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${esc(p.look || 'no look yet')} · ${esc(p.date)}</small></div></a>`).join('')
+    : '<div class="empty">No reels yet. Drop your first video above.</div>';
+  if (HOME.list.some(p => ['transcribing', 'rendering', 'with Claude'].includes(p.status))) timer = setTimeout(loadProjects, 2500);
+}
+async function loadImessage() {
+  const j = await api('/api/imessage');
+  if (!$('imsg') || !(j.videos || []).length) return;
+  $('imsgcard').style.display = 'block';
+  $('imsg').innerHTML = j.videos.map((v, i) => `<button class="imsg" data-i="${i}" title="${esc(v.name)}"><img src="${v.thumb}" alt="" loading="lazy"><span>${esc(v.date)} · ${v.mb} MB</span></button>`).join('');
+  $('imsg').querySelectorAll('.imsg').forEach(b => b.onclick = () => addPath(j.videos[+b.dataset.i].path));
+}
+function wireDrop() {
+  const d = $('drop');
+  ['dragenter', 'dragover'].forEach(k => d.addEventListener(k, e => { e.preventDefault(); d.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(k => d.addEventListener(k, e => { e.preventDefault(); d.classList.remove('over'); }));
+  d.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+  $('pick').onclick = () => $('filepick').click();
+  $('pathgo').onclick = () => addPath($('path').value);
+  $('path').onkeydown = e => { if (e.key === 'Enter') addPath($('path').value); };
+}
+$('filepick').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; addFiles(fs); };
+$('newbtn').onclick = () => { if (route !== 'home') go('#/'); setTimeout(() => $('pick') && $('pick').click(), 60); };
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { if (!e.target.closest('#drop')) { e.preventDefault(); addFiles(e.dataTransfer?.files); } });
+
+// one file: a reel from it; several: takes of one reel, joined in name order (IMG_4410, IMG_4411...)
+function addFiles(list) {
+  const fs = [...(list || [])];
+  if (!fs.length) return;
+  if (fs.length === 1) return upload(fs[0]);
+  fs.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  return uploadTakes(fs);
+}
+function sendClip(f, i, n) {
+  return new Promise(res => {
+    const x = new XMLHttpRequest();
+    x.open('POST', '/api/stage-clip?name=' + encodeURIComponent(f.name));
+    x.upload.onprogress = e => { if ($('upl')) $('upl').textContent = `Copying clip ${i + 1} of ${n} (${f.name})… ${Math.round(100 * e.loaded / e.total)}%`; };
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} j._ok = x.status >= 200 && x.status < 300; res(j); };
+    x.onerror = () => res({ _ok: false, error: "Couldn't reach the app" });
+    x.send(f);
+  });
+}
+async function uploadTakes(fs) {
+  if (route !== 'home') go('#/');
+  const staged = [];
+  for (let i = 0; i < fs.length; i++) {
+    const j = await sendClip(fs[i], i, fs.length);
+    if (!j._ok) { if ($('upl')) $('upl').textContent = ''; return toast(j.error || `Couldn't add ${fs[i].name}`, true); }
+    staged.push({ incoming: j.incoming, name: j.name });
+  }
+  if ($('upl')) $('upl').textContent = `Joining ${fs.length} clips…`;
+  const j = await api('/api/new-takes', { clips: staged });
+  if ($('upl')) $('upl').textContent = '';
+  if (!j._ok) return toast(j.error || 'That did not work', true);
+  toast(`Got your ${j.clips} clips. Joining and transcribing now.`);
+  go('#/p/' + encodeURIComponent(j.project));
+}
+
+function upload(f, mode) {
+  if (route !== 'home') go('#/');
+  return new Promise(res => {
+    const x = new XMLHttpRequest();
+    x.open('POST', '/api/upload?name=' + encodeURIComponent(f.name) + (mode ? '&mode=' + mode : ''));
+    x.upload.onprogress = e => { if ($('upl')) $('upl').textContent = `Copying ${f.name}… ${Math.round(100 * e.loaded / e.total)}%`; };
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} j._status = x.status; j._ok = x.status >= 200 && x.status < 300; if ($('upl')) $('upl').textContent = ''; afterNew(j, { name: f.name }); res(j); };
+    x.onerror = () => { toast("Couldn't reach the app", true); res({}); };
+    x.send(f);
+  });
+}
+async function addPath(p) {
+  p = (p || '').trim(); if (!p) return toast('Paste the path of a video first', true);
+  if ($('upl')) $('upl').textContent = 'Copying…';
+  const j = await api('/api/new-from-path', { path: p });
+  if ($('upl')) $('upl').textContent = '';
+  afterNew(j, { path: p });
+}
+function afterNew(j, src) {
+  if (j._status === 409 && j.exists) {
+    const box = modal(`<h2>${esc(j.name)} is already here</h2>
+      <p class="dim">${j.project ? 'You already have a reel from a video with this name.' : 'A different video with this name is already in Claude Records.'} What do you want to do?</p>
+      <div class="row" style="margin-top:18px">${j.project ? `<button class="primary" id="c-open">Open the existing reel</button>` : ''}<button ${j.project ? '' : 'class="primary"'} id="c-new">Start a new one as ${esc(j.suggestion)}</button><button class="ghost" id="c-cancel">Cancel</button></div>`);
+    const resolve = async mode => { closeModal(); const r = await api('/api/resolve', { mode, incoming: j.incoming, path: src.path, name: src.name || src.path }); afterNew(r, src); };
+    if ($('c-open')) $('c-open').onclick = () => resolve('open');
+    $('c-new').onclick = () => resolve('new'); $('c-cancel').onclick = closeModal;
+    return;
+  }
+  if (!j._ok) return toast(j.error || 'That did not work', true);
+  toast(j.opened ? 'Opened the reel you already had' : 'Got it. Transcribing now.');
+  go('#/p/' + encodeURIComponent(j.project));
+}
+
+// ---------- project ----------
+let P = null, MENU = null;
+const U = { look: null, fields: {}, emph: new Set(), pid: null };
+async function openProject(pid, validate) {
+  route = 'project';
+  if (U.pid !== pid) { U.pid = pid; U.look = null; U.fields = {}; U.emph = new Set(); P = null; }
+  $('main').innerHTML = '<div class="empty">Loading…</div>';
+  const [p, mn] = await Promise.all([api('/api/project/' + encodeURIComponent(pid)), MENU ? MENU : api('/api/menu')]);
+  if (!p._ok) { $('main').innerHTML = `<div class="empty">That reel isn't here any more. <a href="#/">Back to your reels</a></div>`; return; }
+  MENU = mn; P = p;
+  const m = p.meta || {};
+  if (!U.look) U.look = m.look || p.look || null;
+  if (U.look && !MENU.entries.find(e => e.id === U.look)) U.look = null;
+  if (!Object.keys(U.fields).length && m.fields) U.fields = { ...m.fields };
+  if (!U.emph.size && m.emph_at) U.emph = new Set(m.emph_at.map(t => +t));
+  drawProject();
+  if (validate) openValidate();
+  poll();
+}
+let sig = '';
+async function poll() {
+  clearTimeout(timer);
+  if (route !== 'project' || !P) return;
+  const busy = P.job && P.job.running;
+  timer = setTimeout(async () => {
+    const pid = U.pid, j = await api('/api/project/' + encodeURIComponent(pid));
+    if (route !== 'project' || pid !== U.pid || !j._ok) return;
+    const before = sig; P = j;
+    if (pageSig() !== before) drawProject(); else drawJob();
+    poll();
+  }, busy ? 1000 : 5000);
+}
+const pageSig = () => JSON.stringify([P.status, P.words.length, !!P.render, P.final_url, P.draft_url, P.storyboard, P.check && P.check.word_match, P.job && [P.job.id, P.job.running, P.job.ok], P.meta.status]);
+const curLook = () => MENU && MENU.entries.find(e => e.id === U.look);
+
+function drawProject() {
+  sig = pageSig();
+  const p = P, m = p.meta || {}, hasWords = p.words.length > 0, job = p.job;
+  const transcribing = job && job.kind === 'transcribe' && job.running;
+  $('main').innerHTML = `
+    <a class="back" href="#/">&#8249; Your reels</a>
+    <div class="phead"><div><h1>${esc(p.name)}</h1><div class="row small dim">${chip(p.status)}<span>${p.duration ? fmt(p.duration) + ' of video' : ''}</span>
+      ${p.language ? `<span>· ${p.language === 'fr' ? 'French' : p.language === 'en' ? 'English' : esc(p.language)}</span>` : ''}${p.look ? `<span>· look: <b style="color:var(--ink)">${esc(p.look)}</b></span>` : ''}</div></div>
+      <div class="row">${p.studio ? `<a href="${p.studio}"><button class="primary">Open in Studio</button></a>` : ''}
+        ${p.final_url && !(job && job.running) ? (p.status === 'final' ? `<button id="reopen" class="ghost">Validated · edit again</button>` : `<button class="go" id="validate">Validate</button>`) : ''}
+        <button class="ghost" id="reveal">Show in Finder</button></div></div>
+    <div class="steps">
+      ${transcribing || !hasWords ? transcribeCard() : `
+      <section class="card step"><h2><span class="stepnum">1</span>What you said</h2>
+        <p class="dim small" style="margin:2px 0 12px">Transcribed on your Mac. Tap a word in step 3 to make it a big word in the captions.</p>
+        <div class="transcript">${p.transcript.trim().split('\n').map(l => { const mm = l.match(/^L\d+ \[\s*([\d.]+)\s*-\s*[\d.]+\]\s*(.*)$/); return mm ? `<span class="ln"><span class="t">${fmt(mm[1])}</span>${esc(mm[2])}</span>` : ''; }).join('')}</div></section>
+      <section class="card step" id="lookcard">${lookCard()}</section>
+      <section class="card step" id="makecard">${makeCard()}</section>`}
+      <section id="jobcard"></section>
+    </div>`;
+  if ($('reveal')) $('reveal').onclick = () => api('/api/reveal', { path: p.final_url ? (p.render && p.render.output) || p.dir : p.dir });
+  if ($('validate')) $('validate').onclick = openValidate;
+  if ($('reopen')) $('reopen').onclick = async () => { await api(`/api/project/${encodeURIComponent(p.id)}/reopen`, {}); toast('Back to draft. Validate again when you are happy.'); refreshNow(); };
+  if ($('retry')) $('retry').onclick = retry;
+  if (hasWords && !transcribing) { wireLooks(); wireMake(); }
+  drawJob();
+}
+async function retry() { const j = await api(`/api/project/${encodeURIComponent(P.id)}/retry`, {}); if (!j._ok) toast(j.error, true); refreshNow(); }
+async function refreshNow() { const j = await api('/api/project/' + encodeURIComponent(U.pid)); if (j._ok) { P = j; drawProject(); poll(); } }
+
+function transcribeCard() {
+  const j = P.job, m = P.meta || {};
+  if (j && j.kind === 'transcribe' && j.running) {
+    const pct = Math.min(95, Math.round(100 * j.elapsed / (j.est || 30)));
+    return `<section class="card" id="tcard"><h2><span class="stepnum">1</span>Transcribing</h2>
+      <p class="dim">Whisper is listening to your video on this Mac (free). About ${Math.max(1, Math.round((j.est || 30) - j.elapsed))} s left.</p>
+      <div class="bar"><i style="width:${pct}%"></i></div><div class="small dim">${fmt(j.elapsed)} elapsed</div></section>`;
+  }
+  const err = (j && j.kind === 'transcribe' && j.error) || m.error;
+  return `<section class="card" id="tcard"><h2><span class="stepnum">1</span>${err ? "The transcription didn't finish" : 'Not transcribed yet'}</h2>
+    <p class="dim">${esc(err || 'The app was closed while it was transcribing.')}</p><button class="primary" id="retry">Transcribe again</button></section>`;
+}
+
+function lookCard() {
+  const e = curLook();
+  return `<h2><span class="stepnum">2</span>Pick a look</h2>
+    <p class="dim small" style="margin:2px 0 14px">Your Style Menu. <span class="chip free">Free</span> looks run on your Mac with no Claude. <span class="chip paid">Claude</span> looks send one request to Claude (uses credits).</p>
+    <div class="looks">${MENU.entries.map(lookTile).join('')}</div>
+    <div class="row" style="margin-top:16px"><button id="sb">Show me the storyboard</button><span class="small dim">Every look on a frame of your video, with your hook. Free, a few seconds.</span></div>
+    <div id="sbout" style="margin-top:12px">${P.storyboard ? `<img src="${P.storyboard}" alt="Storyboard" style="max-width:100%;max-height:520px;border-radius:14px;cursor:zoom-in" id="sbimg">` : ''}</div>
+    ${MENU.library.length ? `<details style="margin-top:14px"><summary class="dim" style="cursor:pointer">More looks (library, made by Claude)</summary><div class="looks" style="margin-top:12px">${MENU.library.map(l => lookTile({ ...l, kind: 'pack', inspo: [], finals: [] })).join('')}</div></details>` : ''}`;
+}
+function lookTile(e) {
+  const pic = e.strip || e.sheet_thumb;
+  return `<div class="look${U.look === e.id ? ' sel' : ''}" data-look="${esc(e.id)}" role="button" tabindex="0" aria-pressed="${U.look === e.id}">
+    ${pic ? `<img class="shot${e.strip ? ' strip' : ''}" src="${pic}" alt="" loading="lazy">` : ''}
+    <div class="row" style="justify-content:space-between;gap:6px"><b>${esc(e.name)}</b>${e.free ? '<span class="chip free">Free</span>' : '<span class="chip paid">Claude</span>'}</div>
+    <code>${esc(e.id)}${e.kind === 'recipe' ? ' · recipe on ' + esc(e.pack) : ''}${e.status === 'pending' ? ' · waiting for your OK' : ''}</code>
+    <p>${esc(e.use || '')}</p>
+    ${(e.inspo || []).length ? `<span class="lab">Inspo</span><div class="mini">${e.inspo.map(i => i.thumb ? `<button data-vid="${esc(i.video || '')}" title="${esc(i.by + (i.title ? ': ' + i.title : ''))}"><img class="${i.land ? 'land' : ''}" src="${i.thumb}" alt="" loading="lazy"></button>` : '').join('')}</div>` : ''}
+    ${(e.finals || []).length ? `<span class="lab">Your validated reels</span><div class="mini">${e.finals.map(f => `<button data-vid="${esc(f.video)}" title="${esc(f.name)}"><img src="${f.thumb || ''}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+    ${e.sheet ? `<span class="small dim" data-sheet="${esc(e.sheet)}" style="text-decoration:underline;cursor:zoom-in">See its sample beats</span>` : ''}
+  </div>`;
+}
+function wireLooks() {
+  $('lookcard').querySelectorAll('.look').forEach(b => b.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); b.click(); } });
+  $('lookcard').querySelectorAll('.look').forEach(b => b.onclick = ev => {
+    const vid = ev.target.closest('[data-vid]'), sh = ev.target.closest('[data-sheet]');
+    if (vid) { ev.stopPropagation(); if (vid.dataset.vid) view('video', vid.dataset.vid); return; }
+    if (sh) { ev.stopPropagation(); view('img', sh.dataset.sheet); return; }
+    U.look = b.dataset.look;
+    api(`/api/project/${encodeURIComponent(P.id)}/look`, { look: U.look });
+    $('lookcard').querySelectorAll('.look').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); });
+    $('makecard').innerHTML = makeCard(); wireMake();
+    $('makecard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('sb').onclick = async () => {
+    const hook = U.fields.hook || '';
+    const j = await api(`/api/project/${encodeURIComponent(P.id)}/storyboard`, { hook });
+    if (!j._ok) return toast(j.error, true);
+    $('sbout').innerHTML = '<div class="small dim">Drawing the storyboard…</div>'; refreshSoon();
+  };
+  if ($('sbimg')) $('sbimg').onclick = () => view('img', P.storyboard);
+}
+function refreshSoon() { clearTimeout(timer); timer = setTimeout(async () => { const j = await api('/api/project/' + encodeURIComponent(U.pid)); if (j._ok) { P = j; if (pageSig() !== sig) drawProject(); else drawJob(); } poll(); }, 800); }
+
+function makeCard() {
+  const e = curLook();
+  if (!e) return `<h2><span class="stepnum">3</span>Make it</h2><p class="dim">Pick a look above first.</p>`;
+  const busy = P.job && P.job.running && P.job.kind !== 'transcribe';
+  if (e.free) {
+    const fields = e.fields.length ? e.fields : [{ key: 'hook', label: 'Hook', hint: '', optional: false }];
+    return `<h2><span class="stepnum">3</span>Make it: ${esc(e.name)}</h2>
+      <div class="costnote free"><b>Free.</b> No Claude at all: the app builds the edit from your recipe and renders it on your Mac (a draft, then the final, then the self-check).</div>
+      <div class="split2"><div>
+        ${fields.map(f => `<div class="field"><label for="f-${f.key}">${esc(f.label)}${f.optional ? ' <span class="dim small">(optional)</span>' : ''}</label>
+          <input type="text" id="f-${f.key}" data-field="${f.key}" value="${esc(U.fields[f.key] || '')}" placeholder="${f.key === 'hook' ? 'Example: Ta carte de crédit te rend plus pauvre' : f.key === 'sub' ? 'Example: si tu ne la paies pas en entier' : ''}">
+          ${f.hint ? `<div class="hint">${esc(f.hint)}</div>` : ''}</div>`).join('')}
+        <div class="row"><button class="go big" id="render" ${busy ? 'disabled' : ''}>Render (free)</button><span class="small dim" id="emphcount"></span></div>
+      </div><div>
+        <label style="font-weight:700;display:block;margin-bottom:6px">Big words <span class="dim small">tap 3 or 4, spread through the video</span></label>
+        <div class="words" id="words">${P.words.map((w, i) => `<span class="w${U.emph.has(+w.s) ? ' big' : ''}" data-i="${i}">${esc(w.w)}</span>`).join(' ')}</div>
+      </div></div>`;
+  }
+  return `<h2><span class="stepnum">3</span>Make it: ${esc(e.name)}</h2>
+    <div class="costnote paid"><b>Uses Claude credits.</b> This look designs graphics for your words, so it sends one ready-made request to Claude (your transcript, the look, your hook, your taste rules). Claude edits, renders and checks it here on your Mac, then the Studio opens. Free looks don't use Claude.</div>
+    <div class="split2"><div>
+      <div class="field"><label for="f-hook">Hook draft <span class="dim small">(optional, Claude writes one if empty)</span></label>
+        <input type="text" id="f-hook" data-field="hook" value="${esc(U.fields.hook || '')}"></div>
+      <div class="field"><label for="f-sub">Sub line <span class="dim small">(optional)</span></label>
+        <input type="text" id="f-sub" data-field="sub" value="${esc(U.fields.sub || '')}"></div>
+      <div class="row"><button class="claude big" id="claude" ${busy ? 'disabled' : ''}>Design it with Claude</button><button id="copyreq">Copy request</button></div>
+      <div class="hint small dim" style="margin-top:8px">Copy request gives you the one message to paste to Claude yourself, if you'd rather talk it through.</div>
+    </div><div>
+      <label style="font-weight:700;display:block;margin-bottom:6px">Big words <span class="dim small">optional, Claude picks if none</span></label>
+      <div class="words" id="words">${P.words.map((w, i) => `<span class="w${U.emph.has(+w.s) ? ' big' : ''}" data-i="${i}">${esc(w.w)}</span>`).join(' ')}</div>
+    </div></div>`;
+}
+function wireMake() {
+  document.querySelectorAll('[data-field]').forEach(inp => inp.oninput = () => U.fields[inp.dataset.field] = inp.value);
+  const count = () => { if ($('emphcount')) $('emphcount').textContent = U.emph.size ? `${U.emph.size} big word${U.emph.size > 1 ? 's' : ''}` : 'No big words yet'; };
+  if ($('words')) $('words').onclick = e => {
+    const w = e.target.closest('.w'); if (!w) return; const word = P.words[+w.dataset.i], t = +word.s;
+    if (U.emph.has(t)) U.emph.delete(t); else U.emph.add(t);
+    w.classList.toggle('big', U.emph.has(t)); count();
+  };
+  count();
+  if ($('render')) $('render').onclick = () => startFree(false);
+  if ($('claude')) $('claude').onclick = startClaude;
+  if ($('copyreq')) $('copyreq').onclick = copyRequest;
+}
+const emphWords = () => P.words.filter(w => U.emph.has(+w.s)).map(w => w.w.replace(/[.,!?;:]+$/, ''));
+async function startFree(force) {
+  const e = curLook();
+  for (const f of e.fields) if (!f.optional && !(U.fields[f.key] || '').trim()) { toast(`Type the ${f.label.toLowerCase()} first`, true); $('f-' + f.key)?.focus(); return; }
+  if (/[—–]/.test(Object.values(U.fields).join(' '))) toast('Dashes swapped for commas (no long dashes on screen)');
+  const j = await api(`/api/project/${encodeURIComponent(P.id)}/build`, { look: e.id, fields: U.fields, emph_at: [...U.emph], force });
+  if (j._status === 409 && j.confirm) {
+    modal(`<h2>Replace the current edit?</h2><p class="dim">${esc(j.confirm)}</p><div class="row" style="margin-top:16px"><button class="primary" id="c-yes">Render from the recipe</button><button class="ghost" id="c-no">Keep my edit</button></div>`);
+    $('c-yes').onclick = () => { closeModal(); startFree(true); }; $('c-no').onclick = closeModal; return;
+  }
+  if (!j._ok) return toast(j.error || 'That did not work', true);
+  toast('Rendering. The draft shows up here first.'); refreshSoon();
+  setTimeout(() => $('jobcard') && $('jobcard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 900);
+}
+async function startClaude() {
+  const e = curLook();
+  modal(`<h2>Send this to Claude?</h2><p class="dim">One request to Claude to edit <b style="color:var(--ink)">${esc(P.name)}</b> in <b style="color:var(--ink)">${esc(e.name)}</b>. It uses your Claude credits (usually several minutes of Claude work). Free looks never do.</p>
+    <div class="row" style="margin-top:16px"><button class="claude" id="c-yes">Design it with Claude</button><button class="ghost" id="c-no">Cancel</button></div>`);
+  $('c-no').onclick = closeModal;
+  $('c-yes').onclick = async () => {
+    closeModal();
+    const j = await api(`/api/project/${encodeURIComponent(P.id)}/claude`, { look: e.id, fields: U.fields, emph: emphWords() });
+    if (!j._ok) return toast(j.error || 'That did not work', true);
+    toast('Sent to Claude. You can watch it work below.'); refreshSoon();
+  };
+}
+async function copyRequest() {
+  const e = curLook();
+  const j = await api(`/api/project/${encodeURIComponent(P.id)}/request?look=${encodeURIComponent(e.id)}&fields=${encodeURIComponent(JSON.stringify(U.fields))}&emph=${encodeURIComponent(JSON.stringify(emphWords()))}`);
+  let ok = false; try { await navigator.clipboard.writeText(j.copy); ok = true; } catch (err) {}
+  modal(`<h2>${ok ? 'Copied' : 'Your request'}</h2><p class="dim">${ok ? 'Paste it to Claude (Claude Code or the desktop app).' : 'Select it and copy:'}</p>
+    <textarea readonly style="min-height:150px" id="reqtxt">${esc(j.copy)}</textarea><div class="row" style="margin-top:12px"><button class="primary" id="c-ok">Done</button></div>`);
+  $('c-ok').onclick = closeModal; $('reqtxt').select();
+}
+
+// ---------- the job / result card ----------
+function drawJob() {
+  const el = $('jobcard'); if (!el || !P) return;
+  const j = P.job;
+  if (j && j.kind === 'transcribe') { if ($('tcard')) { $('tcard').outerHTML = transcribeCard(); if ($('retry')) $('retry').onclick = retry; } el.innerHTML = resultCard(); wireResult(); return; }
+  if (j && j.kind === 'storyboard') {
+    if (j.running) { if ($('sbout')) $('sbout').innerHTML = '<div class="small dim">Drawing the storyboard…</div>'; }
+    else if (!j.ok && $('sbout')) $('sbout').innerHTML = `<div class="small badline">The storyboard didn't work: ${esc(j.error || '')}</div>`;
+    el.innerHTML = resultCard(); wireResult(); return;
+  }
+  if (j && (j.kind === 'render' || j.kind === 'claude') && (j.running || !j.ok)) {
+    const claude = j.kind === 'claude';
+    const steps = claude ? [['claude', 'Claude is editing'], ['rendering', 'Rendering']] : [['draft', 'Draft'], ['final', 'Final'], ['check', 'Check'], ['fix', 'Fix'], ['cutout', 'Cutout check'], ['overlap', 'Overlap check'], ['done', 'Done']];
+    const order = steps.map(s => s[0]), cur = order.indexOf(j.step);
+    el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2>${j.running ? (claude ? 'Claude is working on it' : 'Rendering on your Mac') : j.error === 'cancelled' ? 'Stopped' : "That didn't finish"}</h2>
+        ${j.running ? '<button id="cancel">Stop</button>' : ''}</div>
+      ${j.step === 'waiting' ? '<p class="dim">Waiting for the other render to finish. This Mac renders one reel at a time.</p>' : ''}
+      ${!claude ? `<div class="stepper">${steps.filter(s => s[0] !== 'fix' || j.fixed).map(([k, t], i) => `<span class="${j.running && k === j.step ? 'on' : (cur > order.indexOf(k) || (!j.running && j.ok)) ? 'done' : ''}">${t}</span>`).join('')}</div>` : ''}
+      ${j.running && !claude && ['draft', 'final'].includes(j.step) ? `<div class="bar"><i style="width:${j.pct || 2}%"></i></div>` : ''}
+      ${j.running && claude ? `<div class="bar claude"><i style="width:${Math.min(92, 4 + j.elapsed / 9)}%"></i></div><div class="small dim">${fmt(j.elapsed)} so far. A full design usually takes 10 to 25 minutes (the music bed alone is about 5).</div>` : ''}
+      ${!j.running && j.error ? `<p class="badline">${esc(j.error)}</p>` : ''}
+      ${j.draft && P.draft_url && j.running ? `<div class="vids" style="margin-top:12px"><figure><video src="${P.draft_url}" controls playsinline></video><figcaption>The draft (15 fps), while the final renders</figcaption></figure></div>` : ''}
+      <details ${!j.running || claude ? 'open' : ''} style="margin-top:12px"><summary class="small dim" style="cursor:pointer">Details</summary><div class="lines" id="lines">${esc(j.lines.slice(-40).join('\n'))}</div></details>
+      ${!j.running && j.cost != null ? `<p class="small dim">Claude reports about $${j.cost.toFixed(2)} of usage for this request.</p>` : ''}</div>`
+      + (P.final_url ? resultCard() : '');
+    const ln = $('lines'); if (ln) ln.scrollTop = ln.scrollHeight;
+    if ($('cancel')) $('cancel').onclick = async () => { await api(`/api/project/${encodeURIComponent(P.id)}/cancel`, {}); toast('Stopping…'); };
+    wireResult(); return;
+  }
+  el.innerHTML = resultCard(); wireResult();
+}
+function resultCard() {
+  if (!P.final_url && !P.render) return '';
+  const c = P.check, j = P.job;
+  const probs = c ? c.problems.filter(x => x.type !== 'dead_zone') : [];
+  const zones = c ? c.problems.filter(x => x.type === 'dead_zone').length : 0;
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2>${P.status === 'final' ? 'Validated reel' : 'Your reel'}</h2>
+      <div class="row">${P.studio ? `<a href="${P.studio}"><button class="primary">Open in Studio</button></a>` : ''}${P.final_url && P.status !== 'final' && !(j && j.running) ? '<button class="go" id="validate2">Validate</button>' : ''}</div></div>
+    ${j && j.kind === 'claude' && j.ok && j.summary ? `<div class="lines" style="max-height:none;margin:10px 0;color:var(--ink)">${esc(j.summary)}</div>${j.cost != null ? `<p class="small dim">Claude reports about $${j.cost.toFixed(2)} of usage for this request.</p>` : ''}` : ''}
+    <div class="vids" style="margin-top:10px">
+      ${P.final_url ? `<figure><video src="${P.final_url}" controls playsinline preload="metadata"></video><figcaption>${esc(P.final_name || 'Final')} · ${P.render && P.render.duration ? fmt(P.render.duration) : ''}</figcaption></figure>` : P.draft_url ? `<figure><video src="${P.draft_url}" controls playsinline></video><figcaption>Draft</figcaption></figure>` : ''}
+      ${c ? `<div class="checkbox"><h3>Self-check</h3>
+        <p>${c.word_match != null ? `Words: <b class="${c.word_match >= 0.9 ? 'okline' : 'badline'}">${Math.round(c.word_match * 100)}% match</b> with what you said` : 'Words: too short to re-check, listen to it'}</p>
+        ${j && j.fixed ? `<p class="${j.still_clipped ? 'badline' : 'okline'}">${j.still_clipped ? 'The last word may still sound cut: listen to the end.' : 'The last word was clipped; fixed automatically and rendered again.'}</p>` : ''}
+        ${probs.length ? probs.slice(0, 6).map(x => `<div class="prob"><b>${esc(x.type.replace('_', ' '))}</b> at ${fmt(x.at || 0)}: ${esc(x.expected != null ? `expected "${x.expected}", heard "${x.heard}"` : x.hint || '')}</div>`).join('') : '<p class="okline">No problems found.</p>'}
+        ${zones ? `<p class="small dim">${zones} quiet stretch${zones > 1 ? 'es' : ''} with nothing new on screen (normal for a captions-only look).</p>` : ''}
+        ${c.cutout && c.cutout.shots ? (c.cutout.flagged.length
+          ? `<p class="badline">Cutout: ${c.cutout.flagged.length} frame${c.cutout.flagged.length > 1 ? 's' : ''} where your cutout may glitch over the graphics (first at ${fmt(c.cutout.flagged[0].at)}). Look at them before you post.</p>`
+          : '<p class="okline">Cutout: clean in every frame over the graphics.</p>') : ''}
+        ${c.overlaps ? (c.overlaps.count
+          ? `<p class="badline">Layout: ${c.overlaps.count} overlap${c.overlaps.count > 1 ? 's' : ''} (first at ${fmt(c.overlaps.first.from)}: "${c.overlaps.first.a}" on "${c.overlaps.first.b}"). Fix before you post.</p>`
+          : '<p class="okline">Layout: nothing overlaps.</p>') : ''}
+        <div class="row">${c.sheet ? `<button id="sheet">Contact sheet</button>` : ''}${c.cutout && c.cutout.sheet ? `<button id="cutsheet">Cutout frames</button>` : ''}</div></div>` : ''}
+    </div>
+    ${P.status !== 'final' && P.final_url ? '<p class="small dim" style="margin-top:14px">Happy with it? <b>Validate</b> marks it final, keeps it in Final Reels and adds it to its look in your Style Menu. Want changes? <b>Open in Studio</b>: captions, cuts, scenes, framing, notes, render. All free.</p>' : ''}
+    ${P.final_url ? `<div class="row" style="margin-top:6px"><button class="ghost small" id="rerender">Render final again</button></div>` : ''}</div>`;
+}
+function wireResult() {
+  if ($('validate2')) $('validate2').onclick = openValidate;
+  if ($('sheet')) $('sheet').onclick = () => view('img', P.check.sheet);
+  if ($('cutsheet')) $('cutsheet').onclick = () => view('img', P.check.cutout.sheet);
+  if ($('rerender')) $('rerender').onclick = async () => { const j = await api(`/api/project/${encodeURIComponent(P.id)}/render`, {}); if (!j._ok) return toast(j.error, true); toast('Rendering the final again'); refreshSoon(); };
+}
+
+// ---------- validate ----------
+function openValidate() {
+  if (!P.final_url) { toast('Render the final reel first', true); return; }
+  const look = P.look || U.look, e = MENU.entries.find(x => x.id === look);
+  modal(`<h2>Validate this reel</h2><p class="dim">It's marked final, kept in Final Reels, and joins your Style Menu.</p>
+    <label class="row" style="margin:14px 0 8px;cursor:pointer"><input type="radio" name="vas" value="look" ${e ? 'checked' : 'disabled'}> <span>It's <b>${esc(e ? e.name : look || 'this look')}</b> as is${e ? '' : ' (not in the menu)'}: add it to that look's validated reels</span></label>
+    <label class="row" style="margin-bottom:8px;cursor:pointer"><input type="radio" name="vas" value="recipe" ${e ? '' : 'checked'}> <span>It's a new variation: save it as a new look (a recipe)</span></label>
+    <div id="vrec" style="display:${e ? 'none' : 'block'};margin:10px 0 0 26px"><div class="field"><label for="vname">Name</label><input type="text" id="vname" placeholder="Typed hook, no captions"></div>
+      <div class="field"><label for="vuse">When to use it</label><input type="text" id="vuse" placeholder="One line: what kind of video it's for"></div></div>
+    <div class="row" style="margin-top:16px"><button class="go" id="vgo">Validate</button><button class="ghost" id="vno">Cancel</button></div>`);
+  document.querySelectorAll('input[name=vas]').forEach(r => r.onchange = () => $('vrec').style.display = r.value === 'recipe' && r.checked ? 'block' : 'none');
+  $('vno').onclick = () => { closeModal(); if (/\/validate$/.test(location.hash)) history.replaceState(null, '', '#/p/' + encodeURIComponent(P.id)); };
+  $('vgo').onclick = async () => {
+    const as = document.querySelector('input[name=vas]:checked').value;
+    $('vgo').disabled = true; $('vgo').textContent = 'Saving…';
+    const j = await api(`/api/project/${encodeURIComponent(P.id)}/validate`, { as, look, name: $('vname').value, use: $('vuse').value });
+    if (!j._ok) { $('vgo').disabled = false; $('vgo').textContent = 'Validate'; return toast(j.error, true); }
+    MENU = null;
+    modal(`<h2>Validated</h2><p>${esc(P.name)} is final and in Final Reels.</p>
+      <p>${j.look.kind === 'recipe' && as === 'recipe' ? `Saved as a new look, <b>${esc(j.look.name)}</b> (<code>${esc(j.look.id)}</code>), in your Style Menu.` : `Added to <b>${esc(j.look.name)}</b> in your Style Menu.`} ${j.menu ? 'The menu page on your Mac is rebuilt.' : `The menu page didn't rebuild: ${esc(j.menu_error || '')}`}</p>
+      <p class="dim small">The online copy of the menu (claude.ai) can't be updated from here: next time you talk to Claude, it republishes it (the app left it a note).</p>
+      <div class="row" style="margin-top:14px"><button class="primary" id="vdone">Done</button></div>`);
+    $('vdone').onclick = () => { closeModal(); history.replaceState(null, '', '#/p/' + encodeURIComponent(P.id)); openProject(P.id); };
+  };
+}
+
+// ---------- help ----------
+function showHelp() {
+  route = 'help';
+  $('main').innerHTML = `<div class="help"><h1>How it works</h1>
+    <p class="dim">Open it with the <b style="color:var(--ink)">Reel App</b> icon (Desktop, or drag it to your Dock). It starts on your Mac and opens here, at localhost:8765.</p>
+    <div class="cost" style="margin-top:18px">
+      <div class="card"><span class="chip free">Free</span><h2 style="margin-top:10px">Free on your Mac</h2><p class="dim">Transcribing, the storyboard, Free looks (like Typed hook + captions), every render, the self-check, the Studio, Validate. No Claude, no credits.</p></div>
+      <div class="card"><span class="chip paid">Claude</span><h2 style="margin-top:10px">Uses Claude credits</h2><p class="dim">Claude looks (Floating windows, Night steps, Concept lab, Personal journey, Verdict, House style): one request per reel, where Claude designs the graphics. Also the Studio's "Ask Claude" boxes.</p></div>
+    </div>
+    <h2>Make a reel</h2>
+    <ol><li><b>New reel:</b> drop a video on the page, choose one, paste its path, or tap a recent iMessage video. It's copied into Claude Records and transcribed. Filmed separate takes? Drop or choose all the clips at once: they're joined in name order into one reel, and every repeated line shows up as takes, with the last clean one kept.</li>
+      <li><b>Pick a look</b> from your Style Menu. Tap an inspo or a validated reel to watch it, "See its sample beats" for the sheet, or <b>Show me the storyboard</b> to see every look on your own video.</li>
+      <li><b>Free look:</b> type the hook (and a sub line if you want), tap 3 or 4 big words, <b>Render (free)</b>. You get a draft, then the final, then the self-check. A clipped last word is fixed automatically.</li>
+      <li><b>Claude look:</b> <b>Design it with Claude</b> sends one request and you watch it work. Or <b>Copy request</b> to paste it to Claude yourself.</li>
+      <li><b>Open in Studio</b> to change captions, cuts, scenes, framing, sound and notes, then Render final. Free.</li>
+      <li><b>Validate</b> when you're happy: it's marked final, kept in Final Reels, and added to its look in the Style Menu (or saved as a new look).</li></ol>
+    <h2>Good to know</h2>
+    <ul><li>Your reels live in <b>Documents/Claude Records</b>, one <code>name_reel</code> folder each. Finished reels are in <b>Final Reels</b>.</li>
+      <li>The Mac renders one reel at a time; a second one waits its turn on its own.</li>
+      <li>New looks you make with Claude show up here by themselves.</li>
+      <li>When Claude updates the app, a bar at the top says so: click Restart.</li></ul></div>`;
+}
+
+// ---------- updates ----------
+async function checkUpdate() {
+  const j = await api('/api/version');
+  if (!$('update') || !j.installed || j.installed === j.running) return;
+  $('update').style.display = 'block';
+  $('update').innerHTML = `<div class="row" style="justify-content:space-between"><span>A new version of the Reel app is installed (${esc(j.installed)}, you're on ${esc(j.running)}).</span><button class="primary" id="restart">Restart</button></div>`;
+  $('restart').onclick = async () => {
+    const r = await api('/api/restart', {}); if (!r._ok) return toast(r.error, true);
+    $('update').textContent = 'Restarting…';
+    for (let i = 0; i < 30; i++) { await new Promise(s => setTimeout(s, 500)); try { const v = await api('/api/version'); if (v._ok) { location.reload(); return; } } catch (e) {} }
+  };
+}
+router();
+</script>
+</body>
+</html>

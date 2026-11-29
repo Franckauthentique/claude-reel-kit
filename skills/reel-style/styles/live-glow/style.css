@@ -1,0 +1,39 @@
+/* live-glow (Nov 8 2026): Live UI v2's structure (split with the sand edge, the box with his head breaking out, C punch-ins,
+   obsidian dotted background, ALL CAPS mono captions above his head on a soft shadow, the typed hook) wearing Studio Glow's
+   materials (smoked-glass cards with a thin khaki glow, real pages in glass frames lit in khaki, Instrument Serif italic for
+   the one big number, ONE accent: khaki). Extends live-ui-v2 + studio-glow (their pieces load first; studio-glow's own
+   full-frame look and chest captions stay off because they are scoped to .style-studio-glow). */
+.style-live-glow {
+  --sg-acc: #c9bd74; --sg-acc2: #a89a52; --sg-glow: rgba(201, 189, 116, .5);
+  --sg-ink: #fff; --sg-dim: rgba(255, 255, 255, .62); --sg-glass: rgba(14, 18, 18, .58); --sg-line: rgba(255, 255, 255, .14);
+  --sg-red: #ff4d5e; --sg-yellow: #ffd23f; --sg-blue: #4d8dff; --sg-violet: #9b6bff; --sg-cyan: #3fd7ff;
+  --sg-sans: 'SGSans', -apple-system, 'Helvetica Neue', sans-serif; --sg-serif: 'SGSerif', 'Times New Roman', serif;
+}
+/* the hook's bracket line in khaki (live-ui-v2's is Moody yellow) */
+.style-live-glow .lu-hook .sub.y { color: var(--sg-acc) !important; text-shadow: 0 0 18px var(--sg-glow); }
+/* a caption word picked in lu-caps ('y') glows khaki: 2-3 per reel, on the numbers */
+.style-live-glow #cap.mono .w.lu-y { color: var(--sg-acc) !important;
+  text-shadow: 0 0 14px var(--sg-glow), 0 2px 5px rgba(0,0,0,.5) !important; }
+/* glass cards over the obsidian: a touch more lift than over his footage */
+.style-live-glow .sg-card { background: rgba(18, 20, 20, .66); backdrop-filter: blur(18px) saturate(1.1); }
+
+/* a real page in a glass frame, its lines lit in khaki on his words */
+.lg-page { position: absolute; left: 90px; right: 90px; border-radius: 26px; overflow: hidden; border: 1.5px solid var(--sg-acc); background: #fff;
+  box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 0 34px var(--sg-glow); animation: sg-in .5s ease both; }
+.lg-page .url { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: #0b0b0a; color: rgba(255,255,255,.75);
+  font: 500 24px 'SGMono', monospace; white-space: nowrap; overflow: hidden; }
+.lg-page .url::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--sg-acc); box-shadow: 0 0 10px var(--sg-acc); }
+.lg-page .pg { position: relative; overflow: hidden; }
+.lg-page img { display: block; width: 100%; }
+.lg-page .hl { position: absolute; background: color-mix(in srgb, var(--sg-acc) 70%, transparent); mix-blend-mode: multiply; border-radius: 4px;
+  transform-origin: left; animation: lg-hl .45s ease both; }
+@keyframes lg-hl { from { transform: scaleX(0); } }
+
+/* the one big number: Instrument Serif italic, khaki glow, a mono label under it */
+.lg-big { position: absolute; left: 0; right: 0; text-align: center; animation: lg-big .5s cubic-bezier(.2,.9,.3,1.15) both; }
+.lg-big b { display: block; font: italic 400 190px/1 var(--sg-serif); letter-spacing: -.01em; color: var(--sg-acc);
+  text-shadow: 0 0 30px var(--sg-glow), 0 0 90px var(--sg-glow); }
+.lg-big small { display: inline-flex; align-items: center; gap: 14px; margin-top: 10px; font: 500 30px 'SGMono', monospace; letter-spacing: .14em; color: var(--sg-dim); }
+.lg-big small svg { height: 40px; width: auto; fill: currentColor; }
+@keyframes lg-big { from { opacity: 0; transform: scale(1.12); filter: blur(12px); } }
+.lg-gone { animation: lg-gone .35s ease both; } @keyframes lg-gone { to { opacity: 0; filter: blur(12px); transform: scale(.96); } }

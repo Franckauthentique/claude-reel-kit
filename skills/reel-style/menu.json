@@ -1,0 +1,57 @@
+{
+  "_about": "the creator's visual style menu. One entry per look he can pick. kind 'pack' = a style pack in styles/<pack>; kind 'recipe' = a validated variation of a pack saved from a final reel (recipes/<id>.json). inspo = folders in refs/ (inspo videos he sent); finals = files in ~/Documents/Claude Records/Final Reels/ he validated in this look. Rebuild the page with: style menu. claude: false on an entry = a free look the Reel app builds from its recipe with no Claude call (default: the look needs Claude). pending_web_publish: true = the Reel app changed the menu and the claude.ai copy needs a republish (Claude clears it after publishing to web_url).",
+  "web_url": "",
+  "entries": [
+    {
+      "id": "live-ui-v2",
+      "kind": "pack",
+      "pack": "live-ui-v2",
+      "name": "Live UI v2 (standard)",
+      "use": "His standard UI format since Nov 8 (v23, the live-ui pack): Liam Johnston's split and box proportions with his footage at full size, a subtle sand edge where the graphics meet him, a near-black reflective dotted background, real card art, logos and pages, ALL CAPS white mono captions on a subtle soft shadow that hold still just above his head in every shot, his head breaking out of the box with a clean edge, soft crossfades between formats.",
+      "added": "2026-11-07",
+      "inspo": [],
+      "finals": []
+    },
+    {
+      "id": "live-ui",
+      "kind": "pack",
+      "pack": "live-ui",
+      "name": "Live UI v1",
+      "use": "The first live-ui (Oct 28 - Nov 5, v6 to v19): v14 / v15, Nov 1): typed hook sized to its length with a yellow mono line in tight brackets, real card art, logos and page lines on textured charcoal, motion graphics instead of echo text (money bag, thumbs up, crowd, hearts, calendar...), the real cash register on money moments, no music, formats A/B/C with zoom-blur moves, white mono captions with glowing emphasis, tight cuts. The live-ui pack itself has moved on to v2; these reels show v1.",
+      "added": "2026-10-28",
+      "inspo": [],
+      "finals": []
+    },
+    {
+      "id": "studio-glow",
+      "kind": "pack",
+      "pack": "studio-glow",
+      "name": "Studio glow (Sky Tan)",
+      "use": "Frameworks and methods with a premium, cinematic feel: him full frame in his own footage colour under a soft black vignette, smoked-glass cards with a thin glowing outline in his khaki accent (amber or lime green as alternatives) above his head (him in front of the big ones), his small mono captions, a huge glowing keyword now and then, his key line built big word by word, graphs that draw, bars that fill, dot crowds, rings, a neon funnel.",
+      "added": "2026-11-03",
+      "inspo": [],
+      "finals": []
+    },
+    {
+      "id": "live-glow",
+      "kind": "pack",
+      "pack": "live-glow",
+      "name": "Live Glow (Live UI v2 x Studio Glow)",
+      "use": "His pick on Nov 8 (v26, no tax on overtime): Live UI v2's structure (the split with the sand edge, the box with his head breaking out, punch-ins, the obsidian dotted background, ALL CAPS mono captions above his head, the typed hook) in Studio Glow's materials: smoked-glass cards with a thin khaki glow, real pages in glass frames lit in khaki on his words, one big Instrument Serif number per idea, khaki as the only accent.",
+      "added": "2026-11-08",
+      "inspo": [],
+      "finals": []
+    },
+    {
+      "id": "tier-board",
+      "kind": "pack",
+      "pack": "tier-board",
+      "name": "Tier board (QOVES)",
+      "use": "Ranking reels (top 3, top 5, S to D tier lists): him cut out on a flat dusty-blue ground, a pastel board on the left that fills on his words, the #1 kept as a breathing ? until the reveal, each contender on a paper tile with a measuring callout and its real line, a cursor that drags it into its row, a slider wipe to the next one, the full board centred at the end, his mono captions with a serif italic emphasis word, no music.",
+      "added": "2026-11-05",
+      "inspo": [],
+      "finals": []
+    }
+  ],
+  "library": []
+}

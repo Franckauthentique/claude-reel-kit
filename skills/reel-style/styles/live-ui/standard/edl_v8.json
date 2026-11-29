@@ -1,0 +1,270 @@
+{
+ "keep": [
+  [
+   20.075,
+   25.88
+  ],
+  [
+   29.087,
+   30.461
+  ],
+  [
+   32.889,
+   33.8
+  ],
+  [
+   34.593,
+   36.88
+  ],
+  [
+   39.656,
+   42.34
+  ],
+  [
+   45.164,
+   48.989
+  ],
+  [
+   49.425,
+   50.55
+  ]
+ ],
+ "output": "~/Documents/Claude Records/v8_20261030_live_reel/v8_20261030_live_reel.mp4",
+ "style": "live-ui",
+ "glass": true,
+ "max_pause": 0.15,
+ "caption_style": "mono",
+ "caption_anim": "none",
+ "caption_y": 960,
+ "auto_punch": false,
+ "pop": {
+  "scale": 0.86,
+  "box_top": 1360,
+  "bottom": 0,
+  "radius": 40,
+  "eye_drop": 90,
+  "cap_y": 1212
+ },
+ "fix": [
+  {
+   "at": 20.4,
+   "w": "meilleures"
+  },
+  {
+   "at": 36.26,
+   "w": ""
+  },
+  {
+   "at": 36.54,
+   "w": "Sachs."
+  },
+  {
+   "at": 45.22,
+   "w": "Et"
+  },
+  {
+   "at": 45.64,
+   "w": "Discover"
+  }
+ ],
+ "overlays": [
+  {
+   "id": "grain",
+   "kind": "effect",
+   "effect": "grain",
+   "start": 20.1,
+   "end": 50.25,
+   "amount": 15
+  }
+ ],
+ "sfx": [
+  {
+   "at": 20.14,
+   "file": "typing",
+   "gain_db": -5
+  },
+  {
+   "at": 20.4,
+   "file": "~/.claude/skills/reel-style/styles/live-ui/assets/ring-short.wav",
+   "gain_db": -26
+  },
+  {
+   "at": 22.95,
+   "file": "whoosh2",
+   "gain_db": -22
+  },
+  {
+   "at": 23.64,
+   "file": "tap",
+   "gain_db": -21
+  },
+  {
+   "at": 24.14,
+   "file": "stop",
+   "gain_db": -20
+  },
+  {
+   "at": 29.15,
+   "file": "pop",
+   "gain_db": -19
+  },
+  {
+   "at": 29.6,
+   "file": "tap",
+   "gain_db": -21
+  },
+  {
+   "at": 29.92,
+   "file": "tap2",
+   "gain_db": -21
+  },
+  {
+   "at": 30.2,
+   "file": "tap",
+   "gain_db": -21
+  },
+  {
+   "at": 32.95,
+   "file": "pop",
+   "gain_db": -20
+  },
+  {
+   "at": 33.28,
+   "file": "tap",
+   "gain_db": -21
+  },
+  {
+   "at": 34.0,
+   "file": "tone",
+   "gain_db": -22
+  },
+  {
+   "at": 34.9,
+   "file": "tap2",
+   "gain_db": -21
+  },
+  {
+   "at": 35.8,
+   "file": "tap",
+   "gain_db": -21
+  },
+  {
+   "at": 39.72,
+   "file": "pop",
+   "gain_db": -20
+  },
+  {
+   "at": 40.26,
+   "file": "tap",
+   "gain_db": -21
+  },
+  {
+   "at": 40.64,
+   "file": "tap2",
+   "gain_db": -21
+  },
+  {
+   "at": 41.22,
+   "file": "tap",
+   "gain_db": -21
+  },
+  {
+   "at": 41.68,
+   "file": "tone",
+   "gain_db": -22
+  },
+  {
+   "at": 45.64,
+   "file": "whoosh2",
+   "gain_db": -20
+  },
+  {
+   "at": 46.95,
+   "file": "click",
+   "gain_db": -18
+  },
+  {
+   "at": 46.5,
+   "file": "tap",
+   "gain_db": -21
+  },
+  {
+   "at": 47.58,
+   "file": "tap2",
+   "gain_db": -21
+  }
+ ],
+ "css": "\n.tag.c1{background:#cc2427;color:#fff}.tag.ap{background:#f2f2f7;color:#111}.tag.bce{background:#2f7bd8;color:#fff}\n.tag.dc{background:#ff6000;color:#fff}.tag.q{background:#2a2a2a;color:rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(255,255,255,.3)}\n.myst{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(255,255,255,.38);display:flex;align-items:center;\n  justify-content:center;font:900 64px var(--sans);color:rgba(255,255,255,.55)}\n/* rank badge */\n.rkb{position:absolute;font:900 120px var(--sans);letter-spacing:-.04em;color:#fff;line-height:1}\n.rkb small{display:block;font:500 26px 'JB';letter-spacing:.14em;color:var(--grey);margin-top:6px}\n/* reward chips that pop in on his words */\n.chips{position:absolute;left:110px;right:110px;display:flex;flex-direction:column;gap:16px}\n.chip{display:flex;align-items:center;gap:22px;padding:18px 24px;border-radius:20px;background:#1e1e1e;border:1px solid var(--line);\n  animation:lu-chip .4s cubic-bezier(.2,.9,.3,1.25) both}\n@keyframes lu-chip{from{opacity:0;transform:translateX(-40px) scale(.96)}}\n.chip b{font:800 50px var(--ui);letter-spacing:-.03em;color:var(--acc);width:120px;text-shadow:0 0 18px rgba(59,224,138,.45)}\n.chip span{font:600 29px var(--ui)}.chip span em{display:block;font-style:normal;font-weight:500;font-size:22px;color:var(--grey);margin-top:3px}\n.fee0{display:inline-flex;align-items:center;gap:12px;padding:12px 22px;border-radius:999px;background:rgba(59,224,138,.14);\n  border:1px solid rgba(59,224,138,.5);color:var(--acc);font:700 28px var(--ui);animation:lu-x .35s cubic-bezier(.2,.9,.3,1.3) both}\n/* money flow: coins travelling along a line between the bank and him */\n.flow{position:absolute;left:110px;width:860px;height:170px;border-radius:24px;background:#1e1e1e;border:1px solid var(--line);\n  display:flex;align-items:center;padding:0 34px;gap:22px}\n.flow .end{width:92px;height:92px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:50px;flex:none;\n  background:rgba(255,255,255,.07);box-shadow:0 0 0 1px var(--line)}\n.flow .lane{position:relative;flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.08)}\n.flow .lane i{position:absolute;top:-11px;width:30px;height:30px;border-radius:50%;animation:lu-coin 1.2s linear infinite}\n@keyframes lu-coin{from{left:0;opacity:0}12%{opacity:1}88%{opacity:1}to{left:calc(100% - 30px);opacity:0}}\n.flow.g .lane i{background:var(--acc);box-shadow:0 0 16px rgba(59,224,138,.8)}\n.flow.r .lane i{background:var(--red);box-shadow:0 0 16px rgba(255,90,78,.8);animation-direction:reverse}\n.flow.r .cut{transform-origin:right}\n.flow .lbl{position:absolute;left:0;right:0;top:-48px;text-align:center;font:700 28px var(--ui)}\n.flow.g .lbl{color:var(--acc)}.flow.r .lbl{color:var(--red)}\n.flow .amt{font:800 44px var(--ui);width:110px;text-align:right}\n.flow.g .amt{color:var(--acc)}.flow.r .amt{color:var(--red)}\n.cut{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:var(--red);border-radius:3px;transform-origin:left;\n  box-shadow:0 0 14px rgba(255,90,78,.7);animation:lu-stk .35s ease both}\n.flow.dead{animation:lu-dim .5s ease both}\n/* the \"?\" card flips over into the real one */\n.flip{position:absolute;perspective:1600px}\n.flip .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:26px;overflow:hidden}\n.flip .inner{position:absolute;inset:0;transform-style:preserve-3d;animation:lu-flip .7s cubic-bezier(.3,.7,.2,1) both}\n@keyframes lu-flip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}\n.flip .back{transform:rotateY(180deg)}\n.flip img{width:100%;height:100%;display:block}\n.glowc{box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 70px rgba(255,96,0,.35)}\n",
+ "beats": [
+  {
+   "note": "hook: typed title, 4 cards land (Discover = ?)",
+   "start": 20.075,
+   "end": 22.92,
+   "layout": "full",
+   "html": "<div class='fmtA'></div><div class='ui'><div class='lu-hook'><div class='t'><i style='--d:0.000s'>4</i><i style='--d:0.038s'> </i><i style='--d:0.076s'>m</i><i style='--d:0.114s'>e</i><i style='--d:0.152s'>i</i><i style='--d:0.190s'>l</i><i style='--d:0.228s'>l</i><i style='--d:0.266s'>e</i><i style='--d:0.303s'>u</i><i style='--d:0.341s'>r</i><i style='--d:0.379s'>e</i><i style='--d:0.417s'>s</i><i style='--d:0.455s'> </i><i style='--d:0.493s'>c</i><i style='--d:0.531s'>a</i><i style='--d:0.569s'>r</i><i style='--d:0.607s'>t</i><i style='--d:0.645s'>e</i><i style='--d:0.683s'>s</i><i style='--d:0.721s'> </i><i style='--d:0.759s'>d</i><i style='--d:0.797s'>e</i><i style='--d:0.834s'> </i><i style='--d:0.872s'>c</i><i style='--d:0.910s'>r</i><i style='--d:0.948s'>é</i><i style='--d:0.986s'>d</i><i style='--d:1.024s'>i</i><i class='z' style='--d:1.062s'>t</i></div><div class='sub y'>[ pour te faire payer par la banque ]</div></div><div class='ab in' style='left:0;top:0' data-at='20.4'><div class='ab' style='left:152px;top:719px;transform:rotate(-10deg)'><div style='position:relative;border-radius:10px'><img class='amx ' src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/capital-one-savor.png' style='position:relative;width:190px;border-radius:10px;filter:brightness(0);box-shadow:none'><div class='myst'>?</div></div><div class='tag q' style='left:16px;top:-24px'>?</div></div></div><div class='ab in' style='left:0;top:0' data-at='20.4'><div class='ab' style='left:365px;top:676px;transform:rotate(-4deg)'><div style='position:relative;border-radius:10px'><img class='amx ' src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/apple-card.png' style='position:relative;width:190px;border-radius:10px;filter:brightness(0);box-shadow:none'><div class='myst'>?</div></div><div class='tag q' style='left:16px;top:-24px'>?</div></div></div><div class='ab in' style='left:0;top:0' data-at='20.4'><div class='ab' style='left:579px;top:676px;transform:rotate(4deg)'><div style='position:relative;border-radius:10px'><img class='amx ' src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/amex-blue-cash-everyday.png' style='position:relative;width:190px;border-radius:10px;filter:brightness(0);box-shadow:none'><div class='myst'>?</div></div><div class='tag q' style='left:16px;top:-24px'>?</div></div></div><div class='ab in' style='left:0;top:0' data-at='20.4'><div class='ab' style='left:793px;top:719px;transform:rotate(10deg)'><div style='position:relative;border-radius:10px'><img class='amx ' src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/discover-it.png' style='position:relative;width:190px;border-radius:10px;filter:brightness(0);box-shadow:none'><div class='myst'>?</div></div><div class='tag q' style='left:16px;top:-24px'>?</div></div></div></div><i id='lu-tray' data-cfg='{\"w\": 120, \"gap\": 26, \"cards\": [{\"img\": \"file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/capital-one-savor.png\", \"at\": 29.92, \"tag\": \"Savor\", \"from\": [151.5, 719.0, 190, -10]}, {\"img\": \"file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/apple-card.png\", \"at\": 32.95, \"tag\": \"Apple Card\", \"from\": [365.25, 676.25, 190, -4]}, {\"img\": \"file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/amex-blue-cash-everyday.png\", \"at\": 40.64, \"tag\": \"Blue Cash Everyday\", \"from\": [579.0, 676.25, 190, 4]}, {\"img\": \"file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/discover-it.png\", \"at\": 45.64, \"tag\": \"Discover it\", \"from\": [792.75, 719.0, 190, 10]}]}'></i><i id='lu-caps' data-map='{\"21.74\": \"g\", \"24.14\": \"r\", \"29.92\": \"y\", \"31.07\": \"y\", \"32.95\": \"y\", \"40.64\": \"y\", \"45.64\": \"y\", \"25.28\": \"g\"}'></i><i id='lu-face' data-x='0.535' data-y='0.531'></i>"
+  },
+  {
+   "note": "bank pays you instead of interest, let's go",
+   "start": 22.92,
+   "end": 29.087,
+   "layout": "broll",
+   "html": "<div class='ui'><div class='flow g in' style='top:520px'><div class='lbl'>Cashback</div><div class='end'><i data-icon='bank'></i></div><div class='lane'><i style='animation-delay:0s'></i><i style='animation-delay:.4s'></i><i style='animation-delay:.8s'></i></div><div class='end' style='color:var(--acc)'><i data-icon='user'></i></div><div class='amt'>+$</div></div><div class='ab fade' data-at='23.64' style='left:0;top:0'><div class='flow r' style='top:800px'><div class='lbl'>Intérêts</div><div class='end'><i data-icon='bank'></i></div><div class='lane'><i style='animation-delay:0s'></i><i style='animation-delay:.4s'></i><i style='animation-delay:.8s'></i><div class='cut' data-at='24.14'></div></div><div class='end'><i data-icon='user'></i></div><div class='amt'>−$</div></div></div><div class='x' data-at='24.3' style='left:480px;top:825px;width:110px;height:110px;font-size:61px'><i data-icon='cross' data-stroke='3'></i></div></div>"
+  },
+  {
+   "note": "#1 Capital One Savor (capitalone.com)",
+   "start": 29.087,
+   "end": 32.889,
+   "layout": "pop",
+   "html": "<div class='ui'><div class='rkb in' style='left:110px;top:250px'>#1<small>CAPITAL ONE</small></div><img class='ab in' src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/capital-one-logo-white.svg' style='left:720px;top:262px;width:250px'><div class='ab in' style='left:0;top:0' data-at='29.15'><div class='ab' style='left:300px;top:440px;transform:rotate(-3deg)'><div style='position:relative;border-radius:26px'><img class='amx ' src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/capital-one-savor.png' style='position:relative;width:480px;border-radius:26px'></div></div></div><div class='chips' style='top:780px'><div class='chip' data-at='29.6'><b>3%</b><span>Grocery stores & dining<em>unlimited</em></span></div><div class='chip' data-at='29.92'><b>3%</b><span>Entertainment & streaming<em>unlimited</em></span></div><div class='chip' data-at='30.2'><b>1%</b><span>All other purchases<em>+ $0 annual fee</em></span></div></div></div>"
+  },
+  {
+   "note": "#2 Apple Card (apple.com)",
+   "start": 32.889,
+   "end": 39.656,
+   "layout": "full",
+   "html": "<div class='fmtA'></div><div class='ui'><div class='rkb in' style='left:110px;top:250px'>#2<small>APPLE CARD</small></div><img class='ab in' src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/apple-card-wallet.png' style='left:540px;top:250px;width:430px;border-radius:30px;box-shadow:0 30px 80px rgba(0,0,0,.6)'><div class='chips' style='top:640px'><div class='chip' data-at='33.28'><b>3%</b><span>Daily Cash at Apple<em>and select merchants with Apple Pay</em></span></div><div class='chip' data-at='34.9'><b>2%</b><span>Daily Cash with Apple Pay<em>apple.com/apple-card</em></span></div></div><div class='ab fade' data-at='35.8' style='left:110px;top:520px'><div class='fee0' style='background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#fff'>Goldman Sachs Bank USA</div></div><div class='ab fade' data-at='34.0' style='left:110px;top:430px'><div class='fee0'><i data-icon='check' data-stroke='3'></i>No fees</div></div></div>"
+  },
+  {
+   "note": "#3 Amex Blue Cash Everyday (americanexpress.com)",
+   "start": 39.656,
+   "end": 45.164,
+   "layout": "pop",
+   "html": "<div class='ui'><div class='ab in win' style='left:90px;top:250px;width:900px' ><div class='bar'><i class='d'></i><i class='d'></i><i class='d'></i><div class='url'><svg width='16' height='18' viewBox='0 0 16 18'><rect x='2' y='8' width='12' height='9' rx='2' fill='rgba(255,255,255,.55)'/><path d='M5 8V5.5a3 3 0 0 1 6 0V8' fill='none' stroke='rgba(255,255,255,.55)' stroke-width='2'/></svg>americanexpress.com/us/credit-cards/card/blue-cash-everyday</div></div><div class='body'><div class='row' style='justify-content:space-between'><div class='row' style='gap:18px'><div class='rkb' style='position:relative;font-size:64px'>#3</div><img class='logo' src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/amex-logo-white.svg'></div><img src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/amex-blue-cash-everyday.png' style='width:170px;border-radius:10px'></div><div class='h2' style='margin-top:12px;font-size:32px'>Blue Cash Everyday® Card</div><div class='chips' style='position:relative;left:0;right:0;margin-top:22px'><div class='chip' data-at='40.26'><b>3%</b><span>U.S. supermarkets<em>up to $6,000 a year, then 1%</em></span></div><div class='chip' data-at='40.64'><b>3%</b><span>U.S. online retail<em>up to $6,000 a year, then 1%</em></span></div><div class='chip' data-at='41.22'><b>3%</b><span>U.S. gas stations<em>up to $6,000 a year, then 1%</em></span></div></div><div class='fade' data-at='41.68' style='margin-top:20px'><div class='fee0'><i data-icon='check' data-stroke='3'></i>No Annual Fee</div></div></div></div></div>"
+  },
+  {
+   "note": "#4 Discover it Cash Back: the reveal (discover.com)",
+   "start": 45.164,
+   "end": 49.425,
+   "layout": "broll",
+   "html": "<div class='ui'><div class='rkb in' style='left:110px;top:300px'>#4<small>DISCOVER</small></div><img class='ab fade' data-at='45.64' src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/discover-logo-white.png' style='left:560px;top:320px;width:400px'><div class='flip' style='left:270px;top:480px;width:540px;height:341px'><div class='inner' data-at='45.64'><div class='face'><img src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/discover-it.png' style='filter:brightness(0)'><div class='myst'>?</div></div><div class='face back glowc'><img src='file://~/Documents/Claude%20Records/v8_20261030_live_reel/assets/discover-it.png'></div></div></div><div class='chips' style='top:860px'><div class='chip' data-at='46.5'><b>5%</b><span>Everyday purchases, each quarter<em>up to the quarterly maximum when you activate</em></span><div class='btn' id='act' style='margin-left:auto;height:64px;min-width:200px;padding:0 22px;font-size:26px;flex:none'>Activate<div class='ok' data-at='47.0'><i data-icon='check' data-stroke='3'></i>Activé</div></div></div><div class='chip' data-at='47.58'><b>1%</b><span>All other purchases<em>+ Cashback Match, no annual fee</em></span></div></div><div class='cur' data-at='46.15' data-aim='#act' data-aim-x='0.5' data-aim-y='0.5' style='--x0:900px;--y0:1250px'><svg class='press' data-at='46.95' width='40' height='58' viewBox='0 0 17 25'><path d='M1 1 V20.5 L5.6 16.2 L8.7 23.4 L11.6 22.2 L8.6 15.1 L14.7 15.1 Z' fill='#fff' stroke='#000' stroke-width='1.2' stroke-linejoin='round'/></svg><i class='rip' data-at='46.95'></i></div></div>"
+  },
+  {
+   "note": "hope that helps: him only, centred",
+   "start": 49.425,
+   "end": 50.55,
+   "layout": "full",
+   "html": "<i class='fmtC'></i><div class='ui'></div>"
+  }
+ ],
+ "music": {
+  "file": "~/Documents/Claude Records/v8_20261030_live_reel/music/minimal-soft-ambient-electronic-warm-pad_1.wav",
+  "level": -16,
+  "duck": true
+ },
+ "locks": [
+  20.075,
+  25.88,
+  29.087,
+  30.461,
+  32.889,
+  33.8,
+  34.593,
+  36.88,
+  39.656,
+  42.34,
+  45.164,
+  48.989,
+  49.425,
+  50.55
+ ]
+}

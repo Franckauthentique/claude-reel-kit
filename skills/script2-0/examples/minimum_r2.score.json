@@ -1,0 +1,244 @@
+{
+ "script": 93,
+ "edit": null,
+ "level_script": "UNSKIPPABLE",
+ "level_edit": null,
+ "rows": [
+  {
+   "id": "lens",
+   "section": "A. Lens & idea",
+   "max": 4,
+   "kind": "judge",
+   "points": 3,
+   "why": "less common angle: the statement's own warning box, read line by line, and the trap in its header",
+   "rule": "Rarest lens he can credibly own (step 1)"
+  },
+  {
+   "id": "atomic",
+   "section": "A. Lens & idea",
+   "max": 3,
+   "kind": "judge",
+   "points": 3,
+   "why": "'Ton relevé te dit ce que le minimum te coûte, mais il suppose que tu n'achètes plus rien.'",
+   "rule": "One-sentence atomic idea a viewer could repeat (step 3)"
+  },
+  {
+   "id": "solve",
+   "section": "A. Lens & idea",
+   "max": 3,
+   "kind": "judge",
+   "points": 3,
+   "why": "real and non-obvious: the $62 row shows the exit (3 years, $1,052 saved)",
+   "rule": "Solves a real, non-obvious problem for his viewer (step 13)"
+  },
+  {
+   "id": "plot_first",
+   "section": "B. Hook",
+   "max": 5,
+   "kind": "auto",
+   "points": 5,
+   "why": "line 1 states the subject",
+   "rule": "First line names the plot, no empty teaser (step 5)"
+  },
+  {
+   "id": "what_why",
+   "section": "B. Hook",
+   "max": 4,
+   "kind": "auto",
+   "points": 4,
+   "why": "no scene-setting open",
+   "rule": "What + why first, never when / where first (step 5)"
+  },
+  {
+   "id": "punchy",
+   "section": "B. Hook",
+   "max": 3,
+   "kind": "auto",
+   "points": 3,
+   "why": "12 words",
+   "rule": "First line is punchy: 14 words or fewer (step 5)"
+  },
+  {
+   "id": "big_q",
+   "section": "B. Hook",
+   "max": 4,
+   "kind": "judge",
+   "points": 4,
+   "why": "'presque le double?' → how? where does it say that? by line 2",
+   "rule": "A big, relevant question pops in the first 3 s (step 5)"
+  },
+  {
+   "id": "visual_hook",
+   "section": "B. Hook",
+   "max": 4,
+   "kind": "auto",
+   "points": 4,
+   "why": "[show ...] cue on the opening",
+   "rule": "A visual hook in the first second (step 5)"
+  },
+  {
+   "id": "who",
+   "section": "C. Stakes",
+   "max": 3,
+   "kind": "judge",
+   "points": 2,
+   "why": "'ta carte', 'ta dette', 'chez toi': the viewer is the character; no named person",
+   "rule": "Who it happens to: someone to root for (step 4)"
+  },
+  {
+   "id": "risk",
+   "section": "C. Stakes",
+   "max": 4,
+   "kind": "auto",
+   "points": 4,
+   "why": "risk word early",
+   "rule": "What's at risk, said in the first third (step 4)"
+  },
+  {
+   "id": "urgency",
+   "section": "C. Stakes",
+   "max": 3,
+   "kind": "auto",
+   "points": 3,
+   "why": "ticking clock",
+   "rule": "Why now: a ticking clock (step 4)"
+  },
+  {
+   "id": "turns30",
+   "section": "D. The dance",
+   "max": 6,
+   "kind": "auto",
+   "points": 6,
+   "why": "5 turn(s) in the first 30 s",
+   "rule": "3+ but / therefore turns in the first 30 s (step 6)"
+  },
+  {
+   "id": "but_over_and",
+   "section": "D. The dance",
+   "max": 4,
+   "kind": "auto",
+   "points": 4,
+   "why": "5 turns vs 1 and-then",
+   "rule": "More but / therefore than and-then (step 6)"
+  },
+  {
+   "id": "no_flat_run",
+   "section": "D. The dance",
+   "max": 5,
+   "kind": "auto",
+   "points": 5,
+   "why": "0 run(s) of 4+ beats without a turn",
+   "rule": "No run of 4+ beats without a turn (step 6)"
+  },
+  {
+   "id": "predict_fake",
+   "section": "E. Addiction loop",
+   "max": 5,
+   "kind": "judge",
+   "points": 5,
+   "why": "viewer predicts the statement number is the full truth; the header 'If you make no additional charges' flips it, and it clicks",
+   "rule": "Each reveal: viewer can predict, head fake contradicts and clicks (step 7)"
+  },
+  {
+   "id": "rehook",
+   "section": "E. Addiction loop",
+   "max": 5,
+   "kind": "auto",
+   "points": 5,
+   "why": "1 re-hook line(s) in the 2nd half",
+   "rule": "A re-hook in the second half: a closed loop opens the next (step 7)"
+  },
+  {
+   "id": "big_q_early",
+   "section": "E. Addiction loop",
+   "max": 5,
+   "kind": "judge",
+   "points": 5,
+   "why": "the cost question is line 1",
+   "rule": "Biggest question loaded as early as possible (step 7)"
+  },
+  {
+   "id": "arc",
+   "section": "F. Arc & characters",
+   "max": 4,
+   "kind": "judge",
+   "points": 3,
+   "why": "opens at 70 (the double), spikes at 'Dix ans.', peaks again at 'le piège', releases on the exit",
+   "rule": "Starts at 70, spikes early, several peaks (step 8)"
+  },
+  {
+   "id": "villain",
+   "section": "F. Arc & characters",
+   "max": 3,
+   "kind": "judge",
+   "points": 3,
+   "why": "the bank that prints the answer and counts on you not reading it: backed by the CFPB-required warning box",
+   "rule": "A named villain: they do this, we do that (step 9)"
+  },
+  {
+   "id": "root_for",
+   "section": "F. Arc & characters",
+   "max": 3,
+   "kind": "judge",
+   "points": 2,
+   "why": "anyone paying the minimum sees themself, common ground implicit",
+   "rule": "The viewer sees themself as the hero (step 9)"
+  },
+  {
+   "id": "jagged",
+   "section": "G. Rhythm & tone",
+   "max": 4,
+   "kind": "auto",
+   "points": 4,
+   "why": "spread 0.57",
+   "rule": "Jagged sentence lengths (spread 0.5+) (step 10)"
+  },
+  {
+   "id": "no_drone",
+   "section": "G. Rhythm & tone",
+   "max": 2,
+   "kind": "auto",
+   "points": 1,
+   "why": "1 flat triple(s)",
+   "rule": "No three same-length sentences in a row (step 10)"
+  },
+  {
+   "id": "one_friend",
+   "section": "G. Rhythm & tone",
+   "max": 2,
+   "kind": "auto",
+   "points": 2,
+   "why": "10 one-friend · 0 crowd",
+   "rule": "A voice note to one friend: tu / you, no crowd words (step 11)"
+  },
+  {
+   "id": "said_twice",
+   "section": "G. Rhythm & tone",
+   "max": 2,
+   "kind": "judge",
+   "points": 1,
+   "why": "'dix ans' said twice, no kid metaphor",
+   "rule": "Complex point said twice: colleague, then a kid's metaphor (step 10)"
+  },
+  {
+   "id": "last_dab",
+   "section": "H. Ending",
+   "max": 5,
+   "kind": "judge",
+   "points": 4,
+   "why": "'elle compte juste sur toi pour ne jamais la lire' is shareable alone and hands back to 'ta banque l'écrit sur ton relevé'",
+   "rule": "Last line share-worthy alone, and it hands back to the first line (step 2)"
+  },
+  {
+   "id": "paint",
+   "section": "P. Paint the picture",
+   "max": 5,
+   "kind": "auto",
+   "points": 5,
+   "why": "100% of lines carry a [visual] cue (aim 80%+)",
+   "rule": "A visual planned for every line (step 12)"
+  }
+ ],
+ "first_line": "Payer le minimum sur ta carte, ça te coûte presque le double.",
+ "last_line": "Ta banque te donne la réponse chaque mois, elle compte juste sur toi pour ne jamais la lire."
+}

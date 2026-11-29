@@ -1,0 +1,11 @@
+[montrer : un relevé de carte, la case "Minimum Payment Due 53 $"] Payer le minimum sur ta carte, ça te coûte presque le double.
+[montrer : la case "Minimum Payment Warning" entourée] Et ta banque l'écrit sur ton relevé.
+[montrer : le tableau, "10 years" et "3 284 $" allumés] Sur 1 784 $ de dette, si tu payes juste le minimum chaque mois, tu rembourses pendant dix ans et tu finis par payer 3 284 $.
+[montrer : "10 ans" en grand] Dix ans.
+[montrer : la ligne "If you make no additional charges" entourée en rouge] Mais le piège, c'est cette petite phrase en haut du tableau.
+[montrer : des achats qui s'ajoutent un par un] Le calcul suppose que tu n'achètes plus rien.
+[montrer : 10 ans qui s'allonge, en rouge] Donc en vrai, c'est plus long et plus cher.
+[montrer : la ligne "62 $ / 3 years / Savings 1 052 $" en vert] Sauf que la même case te donne la sortie.
+[montrer : 62 $ contre 53 $] Neuf dollars de plus par mois.
+[montrer : 3 ans, 1 052 $ économisés] Trois ans au lieu de dix, et 1 052 $ qui restent chez toi.
+[montrer : son visage, puis le relevé] Ta banque te donne la réponse chaque mois, elle compte juste sur toi pour ne jamais la lire.

@@ -1,0 +1,97 @@
+#!/bin/zsh
+# app [open|start|stop|restart|status|install|log|test] : the creator's Reel app (reel-editor/scripts/app.py) on localhost
+#   open      start the server if it isn't running, then open the app in the browser (what the icon does)
+#   restart   stop and start again (after an update), then open it
+#   install   (re)build the "Reel App" icon in ~/Applications and on the Desktop
+#   test      run the end-to-end tests (reel-editor/tests/app_e2e.py) on a test folder, never his real reels
+# A double-clicked app gets a bare PATH (no ffmpeg, whisper-cli, claude): this export is mandatory.
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+DIR="${0:A:h}"
+EDITOR_DIR="$DIR/../reel-editor"
+PY="$EDITOR_DIR/.venv/bin/python"
+APP="$EDITOR_DIR/scripts/app.py"
+PORT="${REEL_APP_PORT:-8765}"
+URL="http://localhost:$PORT/"
+LOG="$HOME/Library/Logs/reel-app.log"
+BUNDLE="$HOME/Applications/Reel App.app"
+
+up() { curl -s --max-time 2 "http://127.0.0.1:$PORT/api/ping" 2>/dev/null | grep -q '"app": "reel"'; }
+holder() { lsof -ti "tcp:$PORT" -sTCP:LISTEN 2>/dev/null | head -1; }
+
+browser() {
+  if [ -n "$REEL_APP_NO_BROWSER" ]; then return; fi
+  if [ -d "/Applications/Google Chrome.app" ]; then open -a "Google Chrome" "$1"; else open "$1"; fi
+}
+
+start() {
+  if up; then return 0; fi
+  local pid="$(holder)"
+  if [ -n "$pid" ]; then
+    if ps -o command= -p "$pid" | grep -q "review.py"; then
+      # an old standalone Studio (reel studio) holds the port: the app replaces it (it has the same Studio inside)
+      echo "Closing an old Reel Studio that was holding port $PORT (open it again from the app)."
+      kill "$pid"; sleep 1
+    else
+      echo "Port $PORT is used by another program: $(ps -o command= -p "$pid" | cut -c1-120)"
+      return 1
+    fi
+  fi
+  mkdir -p "${LOG:h}"
+  echo "--- $(date '+%Y-%m-%d %H:%M:%S') starting the Reel app on port $PORT" >> "$LOG"
+  nohup "$PY" "$APP" --no-open --port "$PORT" >> "$LOG" 2>&1 < /dev/null &
+  disown
+  for _ in {1..40}; do sleep 0.25; up && return 0; done
+  echo "The Reel app did not come up. Last lines of $LOG:"; tail -n 12 "$LOG"; return 1
+}
+
+stop() {
+  local pid
+  for pid in $(lsof -ti "tcp:$PORT" -sTCP:LISTEN 2>/dev/null); do
+    if ps -o command= -p "$pid" | grep -q "app.py"; then kill "$pid"; fi
+  done
+  for _ in {1..20}; do [ -z "$(holder)" ] && return 0; sleep 0.25; done
+}
+
+install() {
+  local tmp="$(mktemp -d)"
+  rm -rf "$BUNDLE"
+  mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
+  cat > "$BUNDLE/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>Reel App</string>
+  <key>CFBundleDisplayName</key><string>Reel App</string>
+  <key>CFBundleIdentifier</key><string>local.franck.reel-app</string>
+  <key>CFBundleExecutable</key><string>ReelApp</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>$(grep -m1 '^VERSION' "$APP" | cut -d'"' -f2)</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+</dict></plist>
+PLIST
+  cat > "$BUNDLE/Contents/MacOS/ReelApp" <<'RUN'
+#!/bin/zsh
+# The Reel App icon: start the local server if needed and open the app (log: ~/Library/Logs/reel-app.log)
+exec "$HOME/.claude/skills/capcut/app" open >> "$HOME/Library/Logs/reel-app.log" 2>&1
+RUN
+  chmod +x "$BUNDLE/Contents/MacOS/ReelApp"
+  "$PY" "$EDITOR_DIR/scripts/app_icon.py" "$tmp/AppIcon.iconset" && iconutil -c icns "$tmp/AppIcon.iconset" -o "$BUNDLE/Contents/Resources/AppIcon.icns"
+  rm -rf "$tmp"
+  ln -sfn "$BUNDLE" "$HOME/Desktop/Reel App.app"
+  touch "$BUNDLE"
+  echo "Installed: $BUNDLE (and on the Desktop). Drag it to the Dock to keep it there."
+}
+
+cmd="${1:-open}"
+case "$cmd" in
+  open) start && browser "$URL" && echo "Reel app: $URL" ;;
+  start) start && echo "Reel app running: $URL" ;;
+  stop) stop && echo "Reel app stopped" ;;
+  restart) stop; start && browser "$URL" && echo "Reel app restarted: $URL" ;;
+  status) if up; then curl -s "http://127.0.0.1:$PORT/api/version"; echo; else echo "not running"; fi ;;
+  install) install ;;
+  log) tail -n "${2:-40}" "$LOG" ;;
+  test) shift; exec "$PY" "$EDITOR_DIR/tests/app_e2e.py" "$@" ;;
+  *) echo "usage: app [open|start|stop|restart|status|install|log|test]"; exit 1 ;;
+esac
