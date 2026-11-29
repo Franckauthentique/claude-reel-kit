@@ -10,7 +10,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from common import SKILL_DIR, TEMPLATES
+from common import SKILL_DIR, TEMPLATES, open_target
 
 STYLES = Path.home() / ".claude" / "skills" / "reel-style" / "styles"
 
@@ -140,7 +140,7 @@ setInterval(replay, 2800);
     out.write_text(page)
     print(f"cheat sheet: {out}")
     if not a.no_open:
-        subprocess.run(["open", str(out)])
+        open_target(out)
 
 
 if __name__ == "__main__":

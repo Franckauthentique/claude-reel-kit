@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -292,3 +293,46 @@ def workdir_for(video):
 
 def env_python():
     return os.environ.get("REEL_PY", sys.executable)
+
+
+def open_target(target, reveal=False):
+    """Open a URL or file in the default app (reveal=True shows a file in Finder / Explorer). Works on macOS,
+    Windows and Linux."""
+    t = str(target)
+    if sys.platform == "darwin":
+        subprocess.run(["open", "-R", t] if reveal else ["open", t])
+    elif os.name == "nt":
+        if reveal:
+            subprocess.run(["explorer", "/select,", t])
+        else:
+            os.startfile(t)
+    else:
+        subprocess.run(["xdg-open", str(Path(t).parent) if reveal else t])
+
+
+CLAUDE_BIN = shutil.which("claude") or "claude"   # claude.exe / claude.cmd on Windows need the full path
+
+
+def kill_tree(p):
+    """Stop a started process and everything it started (ffmpeg, Chrome...)."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
+        else:
+            import signal
+            os.killpg(p.pid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
+
+
+def sh(launcher):
+    """How to run one of the kit's bash launchers (reel, style, music...): directly on macOS / Linux, through Git
+    Bash on Windows (CreateProcess can't run a script). Use as [*sh(path), "render", ...]."""
+    if os.name != "nt":
+        return [str(launcher)]
+    for b in (os.environ.get("CLAUDE_CODE_GIT_BASH_PATH"),
+              os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Git", "bin", "bash.exe"),
+              os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Git", "bin", "bash.exe")):
+        if b and os.path.exists(b):
+            return [b, str(launcher)]
+    return [shutil.which("bash") or "bash", str(launcher)]

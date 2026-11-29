@@ -36,7 +36,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from common import SKILL_DIR, TEMPLATES, load_json
+from common import SKILL_DIR, TEMPLATES, kill_tree, load_json, open_target, sh
 from review import Handler, make_studio, validate as validate_edl
 
 VERSION = "1.5.2"
@@ -315,13 +315,13 @@ def transcribe(pid, d, video, clips=None):
     job = new_job(pid, "transcribe", step="transcribing")
     if clips:
         dur = sum((probe(c)[0] or {}).get("duration", 30) for c in clips)
-        cmd = [REEL, "transcribe", *map(str, clips), "--into", str(video)]
+        cmd = [*sh(REEL), "transcribe", *map(str, clips), "--into", str(video)]
         job["est"] = 8 + 0.45 * dur   # joining (re-encode) + transcription
     else:
         info, _ = probe(video)
         # measured on his M4 (Oct 21 2026): about 0.25 s of work per second of video, plus model loading
         job["est"] = 8 + 0.3 * (info or {}).get("duration", 30)
-        cmd = [REEL, "transcribe", video]
+        cmd = [*sh(REEL), "transcribe", video]
     set_meta(d, stage="transcribing", error=None)
     code = run_logged(job, cmd)
     if code == 0 and (d / "words.json").exists():
@@ -591,32 +591,32 @@ def render_steps(pid, d, steps, job):
                         job["pct"] = round(100 * int(m.group(1)) / max(1, int(m.group(2))))
                     elif "pass 2" in line:
                         job["pct"] = max(job["pct"], 4)
-                code = run_logged(job, [REEL, "render", d / "edl.json"] + (["--draft"] if step == "draft" else []), on_line=prog)
+                code = run_logged(job, [*sh(REEL), "render", d / "edl.json"] + (["--draft"] if step == "draft" else []), on_line=prog)
                 if code:
                     raise RuntimeError(f"the {step} render failed")
                 job[step] = str(render_out(d) or "")
             elif step == "check":
                 job.update(step="check", pct=0)
-                if run_logged(job, [REEL, "check", d / "edl.json"]):
+                if run_logged(job, [*sh(REEL), "check", d / "edl.json"]):
                     raise RuntimeError("the self-check failed")
                 rep = read_json(d / "check" / "report.json", {})
                 if last_word_clipped(d, rep) and not job.get("fixed"):
                     job.update(step="fix", fixed=True)
                     rng = widen_last_keep(d)
                     log(job, f"the last word sounded clipped: widened the last part to {rng[0]:.2f}-{rng[1]:.2f}s, rendering again")
-                    if run_logged(job, [REEL, "render", d / "edl.json"]):
+                    if run_logged(job, [*sh(REEL), "render", d / "edl.json"]):
                         raise RuntimeError("the fixed render failed")
                     job["final"] = str(render_out(d) or "")
-                    run_logged(job, [REEL, "check", d / "edl.json"])
+                    run_logged(job, [*sh(REEL), "check", d / "edl.json"])
                     rep = read_json(d / "check" / "report.json", {})
                     job["still_clipped"] = last_word_clipped(d, rep)
                 # his rule (Nov 8 2026): a reel that draws his cutout over graphics gets every cutout frame checked for
                 # glitches (pieces of the room flashing in, bites, blinking hands); the result shows on the reel's page
                 job.update(step="cutout", pct=0)
-                run_logged(job, [REEL, "cutcheck", d])
+                run_logged(job, [*sh(REEL), "cutcheck", d])
                 # his rule (Nov 19 2026): nothing that isn't meant to overlap may overlap (labels, bars, dials, pills, cards, captions)
                 job.update(step="overlap", pct=0)
-                run_logged(job, [REEL, "overlapcheck", d])
+                run_logged(job, [*sh(REEL), "overlapcheck", d])
                 job["check"] = {"word_match": rep.get("word_match"), "problems": rep.get("problems", []),
                                 "duration": rep.get("duration"), "cutout": cutout_result(d), "overlaps": overlap_result(d)}
         set_meta(d, stage="edit", built_hash=sha(d / "edl.json") if job.get("free") else meta(d).get("built_hash"))
@@ -832,7 +832,7 @@ def validate_reel(pid, d, q):
         write_json(MENU, mn)
     set_meta(d, status="final", validated=now(), look=look, final=str(dst))
     web = (FINALS.parent / "Style Menu" / "style-menu-web.html")
-    r = subprocess.run([STYLE, "menu", "--web", web], capture_output=True, text=True)
+    r = subprocess.run([*sh(STYLE), "menu", "--web", web], capture_output=True, text=True)
     return {"ok": True, "final": str(dst), "look": added, "menu": r.returncode == 0,
             "menu_page": str(FINALS.parent / "Style Menu" / "index.html"), "web_file": str(web),
             "menu_error": None if r.returncode == 0 else (r.stderr or r.stdout)[-300:]}, 200
@@ -1074,7 +1074,7 @@ class App(Handler):
             b = body_json(self.body())
             p = Path(b.get("path", "")).expanduser().resolve()
             if p.exists() and HOME in p.parents:
-                subprocess.run(["open", "-R", str(p)])
+                open_target(p, reveal=True)
             return self.json({"ok": True})
         m = re.match(r"/api/project/([^/]+)/(\w+)$", path)
         if m:
@@ -1112,10 +1112,7 @@ class App(Handler):
                 job["cancel"] = True
                 p = job.get("proc")
                 if p:
-                    try:
-                        os.killpg(p.pid, signal.SIGTERM)
-                    except (ProcessLookupError, PermissionError):
-                        pass
+                    kill_tree(p)
             return self.json({"ok": True})
         if act == "look":
             set_meta(d, look=b.get("look"))
@@ -1126,7 +1123,7 @@ class App(Handler):
             sj = new_job(pid, "storyboard", step="drawing")
 
             def go():
-                cmd = [STORYBOARD, d]
+                cmd = [*sh(STORYBOARD), d]
                 if b.get("hook"):
                     cmd += ["--hook", no_dashes(b["hook"])]
                 code = run_logged(sj, cmd)
@@ -1280,7 +1277,7 @@ def main():
     url = f"http://localhost:{a.port}/"
     print(f"Reel app {VERSION}: {url}  (projects in {RECORDS})", flush=True)
     if not a.no_open:
-        subprocess.run(["open", url])
+        open_target(url)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

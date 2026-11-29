@@ -34,7 +34,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import render
 from audio import TARGET_LUFS, measure
-from common import SKILL_DIR, TEMPLATES, die, load_json
+from common import CLAUDE_BIN, SKILL_DIR, TEMPLATES, die, load_json, open_target, sh
 
 CHUNK = 2 * 1024 * 1024  # bytes per video answer; the browser asks again for the rest
 LAYOUTS = {"full", "card", "split", "broll", "popout", "pop"}
@@ -336,7 +336,7 @@ def make_studio(edl_p, base="/", guard=None):
                   f"WHAT HE SAYS DURING IT (word@start): {said}\n\nCURRENT SCENE HTML:\n{b.get('html', '')}\n\n"
                   f"WHAT HE TOUCHED: {element}\n" + (f"(its text: \"{text}\")\n" if text else "") +
                   f"\nHIS REQUEST: {request}")
-        r = subprocess.run(["claude", "-p", "--tools", "", "--no-session-persistence", "--output-format", "text",
+        r = subprocess.run([CLAUDE_BIN, "-p", "--tools", "", "--no-session-persistence", "--output-format", "text",
                             "--system-prompt", system], input=prompt, capture_output=True, text=True, timeout=240, cwd=str(wd))
         out = r.stdout
         m = re.search(r"<scene-html>(.*?)</scene-html>", out, re.S)
@@ -371,7 +371,7 @@ def make_studio(edl_p, base="/", guard=None):
                           f"REQUEST FOR THIS SCENE ONLY: {(sc.get('request') or '').strip() or '(none, apply the request for all)'}")
         prompt = (f"STYLE PACK ({style}):\n{rules}\n\nICONS: {ICONS}\n\nCUSTOM CSS ALREADY IN THIS REEL:\n{edl.get('css', '')[:4000]}\n\n"
                   f"HIS REQUEST FOR ALL {len(scenes)} SCENES: {shared.strip() or '(none, each scene has its own)'}\n\n" + "\n\n".join(blocks))
-        r = subprocess.run(["claude", "-p", "--tools", "", "--no-session-persistence", "--output-format", "text",
+        r = subprocess.run([CLAUDE_BIN, "-p", "--tools", "", "--no-session-persistence", "--output-format", "text",
                             "--system-prompt", system], input=prompt, capture_output=True, text=True, timeout=480, cwd=str(wd))
         out = r.stdout
         got = {int(m.group(1)): m.group(2).strip() for m in re.finditer(r"<scene n=[\"']?(\d+)[\"']?>(.*?)</scene>", out, re.S)}
@@ -418,7 +418,7 @@ def make_studio(edl_p, base="/", guard=None):
         for s in list_sfx():   # an existing sound with that name: use it
             if s["name"] == want:
                 return s
-        r = subprocess.run(["claude", "-p", "--tools", "", "--no-session-persistence", "--output-format", "text",
+        r = subprocess.run([CLAUDE_BIN, "-p", "--tools", "", "--no-session-persistence", "--output-format", "text",
                             "--system-prompt", SYNTH_SYSTEM], input=f"Sound to design: {description}",
                            capture_output=True, text=True, timeout=180)
         m = re.search(r"\{.*\}", r.stdout, re.S)
@@ -542,7 +542,7 @@ def make_studio(edl_p, base="/", guard=None):
                   f"CURRENT VALUES: {json.dumps(cur, ensure_ascii=False)}\n\n"
                   f"PLAYHEAD: {float(playhead):.2f}s (source)\nSELECTED: {json.dumps(selection or None, ensure_ascii=False)}\n\n"
                   f"HIS REQUEST: {request}")
-        r = subprocess.run(["claude", "-p", "--tools", "", "--no-session-persistence", "--output-format", "text",
+        r = subprocess.run([CLAUDE_BIN, "-p", "--tools", "", "--no-session-persistence", "--output-format", "text",
                             "--system-prompt", system], input=prompt, capture_output=True, text=True, timeout=300, cwd=str(wd))
         m = re.search(r"\{.*\}", r.stdout, re.S)
         if r.returncode or not m:
@@ -666,7 +666,7 @@ def make_studio(edl_p, base="/", guard=None):
     def run_gen(prompt, bpm, duration, seed):
         out = music_dir / time.strftime("gen_%Y%m%d_%H%M%S")
         gen.update(running=True, lines=[], ok=None, out=None, prompt=prompt, started=time.time())
-        cmd = [str(MUSIC_GEN), "gen", prompt, "--duration", str(int(duration)), "--out", str(out)]
+        cmd = [*sh(MUSIC_GEN), "gen", prompt, "--duration", str(int(duration)), "--out", str(out)]
         if bpm:
             cmd += ["--bpm", str(int(bpm))]
         if seed:
@@ -688,14 +688,14 @@ def make_studio(edl_p, base="/", guard=None):
 
     def run_render(draft):
         job.update(running=True, kind="preview" if draft else "final", lines=[], ok=None, started=time.time(), finished=None)
-        cmd = [str(SKILL_DIR / "reel"), "render", str(edl_p)] + (["--draft"] if draft else [])
+        cmd = [*sh(SKILL_DIR / "reel"), "render", str(edl_p)] + (["--draft"] if draft else [])
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for line in p.stdout:
             job["lines"] = (job["lines"] + [line.rstrip()])[-60:]
         ok = p.wait() == 0
         if ok and not draft:
             job["lines"].append("self-check...")
-            c = subprocess.run([str(SKILL_DIR / "reel"), "check", str(edl_p)], capture_output=True, text=True)
+            c = subprocess.run([*sh(SKILL_DIR / "reel"), "check", str(edl_p)], capture_output=True, text=True)
             job["lines"] += c.stdout.splitlines()[:8]
         job.update(running=False, ok=ok, finished=time.time())
 
@@ -998,12 +998,12 @@ def main():
             die(f"port {a.port} is busy (another Studio?). Try --port {a.port + 1}")
         print(f"Reel app is running: opened this reel in it, {url}")
         if not a.no_open:
-            subprocess.run(["open", url])
+            open_target(url)
         return
     url = f"http://localhost:{a.port}/"
     print(f"Reel Studio: {url}  (edits save to {edl_p}, notes to {edl_p.parent / 'notes.json'})")
     if not a.no_open:
-        subprocess.run(["open", url])
+        open_target(url)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

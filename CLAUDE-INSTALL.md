@@ -4,7 +4,11 @@ You were given this repository's link by someone who wants to edit videos with C
 Follow these steps in order. Talk to them in plain words, one step at a time, and say what each step is for.
 
 ## 0. Check the machine
-- macOS on Apple Silicon (M1 or newer), 16 GB of memory or more, about 25 GB free disk. On an Intel Mac or less
+- **Windows?** Read `WINDOWS.md` first, then follow the same steps with `install.ps1` / `doctor.ps1`
+  (`powershell -ExecutionPolicy Bypass -File ...`, options `-NoMusic`, `-NoEarshot`, `-SkillsOnly`) instead of the `.sh`
+  scripts. Homebrew and xcode-select don't apply; winget and Git for Windows must be present. Without an NVIDIA GPU,
+  recommend `-NoMusic`.
+- **Mac:** macOS on Apple Silicon (M1 or newer), 16 GB of memory or more, about 25 GB free disk. On an Intel Mac or less
   memory, everything except the local music works; say so and plan to install with `--no-music`.
 - Claude Code (CLI or the desktop app's Code tab). The skills live in `~/.claude/skills/`.
 
@@ -12,7 +16,7 @@ Follow these steps in order. Talk to them in plain words, one step at a time, an
 ```bash
 git clone <this repository's URL> ~/claude-reel-kit
 ```
-Read `README.md`, then read `install.sh` in full before running it, and tell them in two lines what it will
+Read `README.md`, then read `install.sh` (`install.ps1` on Windows) in full before running it, and tell them in two lines what it will
 install and download (Homebrew packages, a Python environment, a 1.6 GB speech model, optionally ACE-Step ~10 GB
 and earshot ~2 GB).
 

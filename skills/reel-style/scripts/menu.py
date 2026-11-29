@@ -168,7 +168,7 @@ def main():
         Path(a.web).expanduser().write_text(build(menu, thumbs, web=True))
         print(f"web: {a.web}")
     if a.open:
-        subprocess.run(["open", str(OUT / "index.html")])
+        __import__("webbrowser").open((OUT / "index.html").as_uri())
 
 
 def build(menu, thumbs, web):

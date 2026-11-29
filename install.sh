@@ -37,7 +37,7 @@ for s in "$KIT"/skills/*(/); do
   done
   touch "$SKILLS/$name/.reel-kit"
 done
-chmod +x "$SKILLS"/capcut/{app,music,storyboard} "$SKILLS"/reel-editor/reel "$SKILLS"/reel-style/style \
+chmod +x "$SKILLS"/capcut/{app,app-mac,music,storyboard} "$SKILLS"/reel-editor/reel "$SKILLS"/reel-style/style \
          "$SKILLS"/reel-sound/sound "$SKILLS"/reel-story/story "$SKILLS"/script2-0/script2 2>/dev/null || true
 mkdir -p "$HOME/Documents/Claude Records/Final Reels"
 (( ONLY )) && { step "Skills copied (--skills-only)."; exit 0; }

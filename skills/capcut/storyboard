@@ -1,4 +1,5 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # storyboard <_reel> [--styles ...] [--hook "..."] : one image comparing the styles on his footage (shares reel-editor's Python + Chrome)
-DIR="${0:A:h}"
-exec "$DIR/../reel-editor/.venv/bin/python" "$DIR/scripts/storyboard.py" "$@"
+DIR="$(cd "$(dirname "$0")" && pwd -P)"
+PY="$DIR/../reel-editor/.venv/bin/python"; [ -x "$PY" ] || PY="$DIR/../reel-editor/.venv/Scripts/python.exe"   # macOS / Windows
+exec "$PY" "$DIR/scripts/storyboard.py" "$@"

@@ -1,10 +1,10 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # music gen|describe ... : launcher for capcut's local music generator (ACE-Step 1.5 in ~/ACE-Step-1.5)
-DIR="${0:A:h}"
+DIR="$(cd "$(dirname "$0")" && pwd -P)"
 ACE="$HOME/ACE-Step-1.5"
-PY="$ACE/.venv/bin/python"
+PY="$ACE/.venv/bin/python"; [ -x "$PY" ] || PY="$ACE/.venv/Scripts/python.exe"
 [[ -x "$PY" ]] || { echo "ACE-Step not installed at $ACE (git clone + uv sync, see SKILL.md)"; exit 1; }
-cmd="$1"; (( $# )) && shift
+cmd="$1"; [ $# -gt 0 ] && shift
 case "$cmd" in
   gen) exec "$PY" "$DIR/scripts/music_gen.py" --ace "$ACE" "$@" ;;
   *) echo 'usage: music gen "<what it should sound like>" [--duration 30] [--bpm 90] [--key "A minor"]

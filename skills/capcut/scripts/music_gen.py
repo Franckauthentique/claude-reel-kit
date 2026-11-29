@@ -84,7 +84,8 @@ def main():
         sys.exit(f"DiT failed to load: {msg}")
     llm = LLMHandler()
     msg, ok = llm.initialize(checkpoint_dir=str(ace / "checkpoints"),
-                             lm_model_path="acestep-5Hz-lm-1.7B", backend="mlx", device="auto")
+                             lm_model_path="acestep-5Hz-lm-1.7B",
+                             backend="mlx" if sys.platform == "darwin" else "pt", device="auto")
     if not ok:
         sys.exit(f"LM failed to load: {msg}")
     print(f"models loaded in {time.time() - t0:.0f}s")

@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -103,6 +104,17 @@ def reveals(b):
 # (Apple Vision person segmentation, tools/cutout) drawn on top so his head and hands break out over the graphics.
 POP_DEFAULTS = {"scale": 0.86, "cut_y": 760, "box_top": 1250, "bottom": 40, "radius": 44, "cap_y": 1000, "eye_drop": 300}
 CUTOUT = SKILL_DIR / "tools" / "cutout"
+VISION_PY = SKILL_DIR / "tools" / "vision.py"   # MediaPipe stand-in for the Apple Vision tools (Windows, Linux)
+
+
+def vision_tool(tool):
+    """The command that runs a vision tool: the compiled Apple Vision binary on a Mac (built on first use),
+    tools/vision.py with this Python everywhere else."""
+    if sys.platform != "darwin" or os.environ.get("REEL_VISION") == "mediapipe":
+        return [sys.executable, str(VISION_PY), tool.name]
+    if not tool.exists():
+        run(["swiftc", "-O", str(tool) + ".swift", "-o", str(tool)])
+    return [str(tool)]
 
 
 def source_mask_file(src, art):
@@ -120,15 +132,13 @@ def build_source_mask(src, art, log=print):
     out = source_mask_file(src, art)
     if out.exists():
         return out
-    if not CUTOUT.exists():
-        log("  compiling the cutout tool...")
-        run(["swiftc", "-O", str(CUTOUT) + ".swift", "-o", str(CUTOUT)])
+    cutout_cmd = vision_tool(CUTOUT)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp, part = out.with_name(out.stem + ".cfr.mp4"), out.with_name(out.stem + ".part.mp4")
     log("  cutting the whole clip out once (Apple Vision)...")
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vf", f"fps={FPS},scale={W}:{H}", "-an",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", str(tmp)])
-    run([str(CUTOUT), str(tmp), str(part), "--smooth", "0.12"])
+    run([*cutout_cmd, str(tmp), str(part), "--smooth", "0.12"])
     tmp.unlink(missing_ok=True)
     part.replace(out)
     return out
@@ -170,9 +180,7 @@ def cutout_mask(cut, art, P, log=print):
         return out
     if plain_geometry(P):
         log("  tip: `reel precut <edl>` right after transcribing turns this step into a few seconds on every re-cut")
-    if not CUTOUT.exists():
-        log("  compiling the cutout tool...")
-        run(["swiftc", "-O", str(CUTOUT) + ".swift", "-o", str(CUTOUT)])
+    cutout_cmd = vision_tool(CUTOUT)
     key = json.dumps([str(src), os.path.getmtime(src), P.keep, P.punches, P.popouts, P.edl.get("crop"), P.edl.get("focus"),
                       P.edl.get("auto_punch", True), "smooth.12"], default=str)
     cache = art / "cutout" / f"mask_{hashlib.sha1(key.encode()).hexdigest()[:12]}.mp4"
@@ -180,8 +188,8 @@ def cutout_mask(cut, art, P, log=print):
         cache.parent.mkdir(parents=True, exist_ok=True)
         for old in cache.parent.glob("mask_*.mp4"):
             old.unlink()
-        log("pass 1b: cutting him out (Apple Vision, on this Mac)...")
-        run([str(CUTOUT), str(cut), str(cache), "--smooth", "0.12"])
+        log("pass 1b: cutting him out (Apple Vision on a Mac, MediaPipe elsewhere)...")
+        run([*cutout_cmd, str(cut), str(cache), "--smooth", "0.12"])
     else:
         log("pass 1b: cutout reused (same cut)")
     return cache
@@ -387,10 +395,8 @@ def subject_track(video, wd):
     video = Path(video)
     cache = wd / "preview" / f"track_{video.stat().st_mtime:.0f}.json"
     if not cache.exists():
-        if not TRACK.exists():
-            run(["swiftc", "-O", str(TRACK) + ".swift", "-o", str(TRACK)])
         cache.parent.mkdir(parents=True, exist_ok=True)
-        run([str(TRACK), str(video), str(cache), "--fps", "3"])
+        run([*vision_tool(TRACK), str(video), str(cache), "--fps", "3"])
     return load_json(cache)
 
 

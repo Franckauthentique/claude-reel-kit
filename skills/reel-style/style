@@ -1,7 +1,7 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # style list|extract|preview|menu ... : launcher for reel-style (shares reel-editor's Python + Chrome setup)
-DIR="${0:A:h}"
-PY="$DIR/../reel-editor/.venv/bin/python"
+DIR="$(cd "$(dirname "$0")" && pwd -P)"
+PY="$DIR/../reel-editor/.venv/bin/python"; [ -x "$PY" ] || PY="$DIR/../reel-editor/.venv/Scripts/python.exe"   # macOS / Windows
 cmd="$1"; shift
 case "$cmd" in
   list|extract|preview|menu) exec "$PY" "$DIR/scripts/$cmd.py" "$@" ;;

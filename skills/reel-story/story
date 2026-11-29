@@ -1,7 +1,7 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # story script|plan|openings|check ... : launcher for reel-story (shares reel-editor's Python, Chrome and renderer)
-DIR="${0:A:h}"
-PY="$DIR/../reel-editor/.venv/bin/python"
+DIR="$(cd "$(dirname "$0")" && pwd -P)"
+PY="$DIR/../reel-editor/.venv/bin/python"; [ -x "$PY" ] || PY="$DIR/../reel-editor/.venv/Scripts/python.exe"   # macOS / Windows
 cmd="$1"; shift
 case "$cmd" in
   script|plan|openings|check) exec "$PY" "$DIR/scripts/$cmd.py" "$@" ;;

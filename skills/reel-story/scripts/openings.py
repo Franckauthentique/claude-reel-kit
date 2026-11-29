@@ -19,6 +19,8 @@ import sys
 from pathlib import Path
 
 EDITOR = Path(__file__).resolve().parents[2] / "reel-editor"
+sys.path.insert(0, str(EDITOR / "scripts"))
+from common import sh  # noqa: E402
 
 
 def run(cmd):
@@ -51,7 +53,7 @@ def main():
         tmp.write_text(json.dumps(edl, ensure_ascii=False))
         out = od / f"{vid}.mp4"
         print(f"rendering opening {vid} ({v.get('note', '')})...")
-        run([str(EDITOR / "reel"), "render", str(tmp), "--draft", "--until", str(a.seconds),
+        run([*sh(EDITOR / "reel"), "render", str(tmp), "--draft", "--until", str(a.seconds),
              "--out", str(out), "--work", str(od / f".work-{vid}")])
         tmp.unlink()
         frames = []
