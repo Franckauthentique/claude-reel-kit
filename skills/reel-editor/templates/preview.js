@@ -48,7 +48,7 @@
   // Each piece is scheduled on the audio clock with the same fades as the render (in 0.6 / 0.05 s, out 1.2 / 0.1 s).
   let beds = [], bedGain = ac.createGain();
   bedGain.connect(master);
-  const pieces = () => P.music_pieces && P.music_pieces.length ? P.music_pieces : (P.music ? 0, 0, P.dur : []);
+  const pieces = () => P.music_pieces && P.music_pieces.length ? P.music_pieces : (P.music ? [[0, 0, P.dur]] : []);
   async function startBed() {
     stopBed();
     if (!mix.music || !playing) return;

@@ -175,7 +175,7 @@ beats[-1]["html"] = beats[-1]["html"].replace(f"{ARD.format(c='#FF5A4E')}", ARD.
 beats[-1]["html"] = beats[-1]["html"].replace(f"{ARU.format(c='#3BE08A')}", ARU.format(c='#3BE08A').replace("class='fill' style='animation-delay:inherit'", "class='fill' data-at='22.84'"), 1)
 # ---- inflation: 3,7 % (bls.gov) ----
 beat("inflation 3,7 % in September (bls.gov)", 27.54, 41.22, "B",
-     page(90, 250, 900, 260, "bls.gov/news.release/cpi.nr0.htm", BLS, [(31.04, 13.9, 84.9, 596.5, 16)], cw=640))
+     page(90, 250, 900, 260, "bls.gov/news.release/cpi.nr0.htm", BLS, [(31.04, [[13.9, 84.9, 596.5, 16]])], cw=640))
 # ---- it bites your money ----
 beat("inflation bites the money you keep", 41.22, 45.39, "A",
      "<div class='bill' data-at='41.66'><div class='in2'></div>$"

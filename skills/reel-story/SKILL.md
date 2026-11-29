@@ -181,7 +181,7 @@ list markers, numbers, named things). Then fill its sections, in order:
 Write `<_reel>/openings.json`:
 ```json
 {"variants": {"A": {"note": "problem first", "patch": {"beats": [...]}},
-              "B": {"note": "result glimpse", "patch": {"keep": ..., "beats": [...]}}}}
+              "B": {"note": "result glimpse", "patch": {"keep": [[...]], "beats": [...]}}}}
 ```
 `patch` replaces those edl keys for that variant only. Then:
 ```

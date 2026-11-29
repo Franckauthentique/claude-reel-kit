@@ -60,7 +60,7 @@ CSS += """
 edl = base_edl("v22_20261106_glow_reel.mp4", 0.0, 13.953)
 edl.update({
     "style": "studio-glow", "caption_style": "plain", "caption_y": 1435, "max_pause": 99,
-    "keep": 0.0, 13.953, "locks": [0.0, 13.953],
+    "keep": [[0.0, 13.953]], "locks": [0.0, 13.953],
     "sfx": [
         {"at": 3.10, "file": "pop", "gain_db": -22}, {"at": 4.14, "file": "pop", "gain_db": -22},
         {"at": 5.28, "file": "pop", "gain_db": -22}, {"at": 6.42, "file": "pop", "gain_db": -22},

@@ -383,7 +383,7 @@ TRACK = SKILL_DIR / "tools" / "track"
 
 
 def subject_track(video, wd):
-    """Where his face (or body) is, 3 times a second, from Apple Vision (tools/track): t, cx, cy, w, h, cached."""
+    """Where his face (or body) is, 3 times a second, from Apple Vision (tools/track): [[t, cx, cy, w, h]], cached."""
     video = Path(video)
     cache = wd / "preview" / f"track_{video.stat().st_mtime:.0f}.json"
     if not cache.exists():
@@ -415,7 +415,7 @@ def _interp(pts, t):
 
 def reframe_points(edl, info, wd, tm):
     """Auto reframe (edl "reframe": "auto"): footage wider than 9:16 is cropped where his face is, the crop gliding
-    as he moves. Returns output t, focus x 0..1 every 0.5 s, or None (vertical footage, or reframe off)."""
+    as he moves. Returns [[output t, focus x 0..1]] every 0.5 s, or None (vertical footage, or reframe off)."""
     if edl.get("reframe") != "auto" or not info.get("width") or info["width"] / info["height"] <= 9 / 16 + 0.01:
         return None
     sw, sh = info["width"], info["height"]

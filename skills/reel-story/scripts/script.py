@@ -82,7 +82,7 @@ def split_sentences(text):
         if not line:
             continue
         cues = re.findall(r"\[([^\]]+)\]", line)
-        speech = re.sub(r"\^\*\]", "", line).strip()
+        speech = re.sub(r"\[[^\]]*\]", "", line).strip()
         parts = [p.strip() for p in re.split(r"(?<=[.!?…])\s+", speech) if p.strip()] or ([""] if cues else [])
         for k, p in enumerate(parts):
             out.append({"text": p, "cues": cues if k == 0 else []})

@@ -485,7 +485,7 @@ def build_edl(recipe, words, fields, emph_at):
     ws = [w for w in words["words"] if w["w"].strip()]
     first, last = ws[0]["s"], ws[-1]["e"]
     end = min(words["duration"], last)
-    edl = {"keep": round(first, 3), round(end, 3)}
+    edl = {"keep": [[round(first, 3), round(end, 3)]]}
     for k, v in recipe.items():
         if k not in ("_about", "beats", "sfx", "music", "claude", "optional", "keep"):
             edl[k] = v

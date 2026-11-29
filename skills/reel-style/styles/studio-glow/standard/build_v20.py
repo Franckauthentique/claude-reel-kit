@@ -92,7 +92,7 @@ beat("two ways: one against you, one for you", 16.05, 27.54,
      f"<div class='ar dn' data-at='18.90'>{ARD.format(c='#ff5a4e', t=20.34)}</div><div class='mid' data-at='16.48'><i data-icon='wallet'></i></div>"
      f"<div class='ar' data-at='18.90'>{ARU.format(c='#c9bd74', t=22.84)}</div></div></div>")
 beat("inflation 3,7 % over the year to September (bls.gov)", 27.54, 41.16,
-     page("bls.gov · CPI, 14 octobre 2026", BLS, [(31.04, 13.9, 84.9, 596.5, 16)], cw=640, h=225))
+     page("bls.gov · CPI, 14 octobre 2026", BLS, [(31.04, [[13.9, 84.9, 596.5, 16]])], cw=640, h=225))
 beat("inflation bites the money you keep", 41.16, 45.39,
      "<div class='sg-card plain' style='top:250px'><div class='bill' data-at='41.66'><div class='in2'></div>$"
      "<i class='bite' data-at='43.36' style='right:-50px;top:-40px'></i><i class='bite' data-at='43.62' style='right:-60px;top:80px'></i>"
@@ -102,7 +102,7 @@ beat("to slow it, the Fed raises its rate (a step up)", 45.39, 62.78,
      "<div class='sg-card' style='top:250px'><div class='sg-row' style='justify-content:flex-end'><span class='sg-pill' data-at='51.41'>3,75 à 4 %</span></div>"
      "<div class='sg-graph' data-pts='0,85 24,85 24,65 50,65 50,45 76,45 76,15 100,15' data-w='780' data-h='300' data-x='||' data-at='51.41' style='margin-top:10px'></div></div>")
 beat("as in September (federalreserve.gov, Sept 16)", 62.78, 67.98,
-     page("federalreserve.gov · 16 septembre 2026", FED_SEP, [(65.13, 143.8, 276.8, 580.8, 17)]), front=True)
+     page("federalreserve.gov · 16 septembre 2026", FED_SEP, [(65.13, [[143.8, 276.8, 580.8, 17]])]), front=True)
 beat("credit card rate up: you pay the bank more", 67.98, 87.01,
      "<div class='sg-card' style='top:250px'><div class='sg-row' style='gap:30px'>"
      "<div class='sg-pop' data-at='68.18' style='width:330px;height:208px;border-radius:22px;background:linear-gradient(135deg,#2c2c2a,#161614);border:1.5px solid var(--sg-acc);"
@@ -119,7 +119,7 @@ beat("10 000 $ today costs 10 370 $ in a year", 117.94, 125.19,
      "<span data-count='10000:10370' data-dur='1.2' data-delay='3.4' data-loc='fr-FR' data-suf=' $'>10 000 $</span></div>"
      "<div style='margin-top:18px'><span class='sg-pill red' data-at='119.16'>+3,7 %</span></div></div>")
 beat("the average savings rate: 0,38 % (FRED, Oct 2026)", 125.19, 131.91,
-     page("fred.stlouisfed.org · SNDR", FRED, [(127.60, 16, 96, 200, 24)]), front=True)
+     page("fred.stlouisfed.org · SNDR", FRED, [(127.60, [[16, 96, 200, 24]])]), front=True)
 BARS = lambda hy_t=None: (
     "<div class='sg-card' style='top:250px'><div class='sg-bars' style='margin-top:0'>"
     f"<div class='sg-bar' data-at='132.20'><span><b>10 370 $</b><em>le prix dans 1 an</em></span><i style='--w:{S(10370)};--c:#f2f2ee'></i></div>"
@@ -129,7 +129,7 @@ BARS = lambda hy_t=None: (
 beat("10 038 $ vs a 10 370 $ price", 131.91, 157.57, BARS())
 beat("you can't buy what you could a year ago", 157.57, 162.10)
 beat("high-yield rates up to 4.40% APY (switchwize.com, Nov 1)", 162.10, 172.22,
-     page("switchwize.com · 1er novembre 2026", SW, [(165.16, 114.5, 140.6, 264.4, 40)]), front=True)
+     page("switchwize.com · 1er novembre 2026", SW, [(165.16, [[114.5, 140.6, 264.4, 40]])]), front=True)
 beat("10 400 $: over the price (+30 $)", 172.22, 186.16,
      BARS(175.94).replace("</div></div>", "</div><div style='text-align:right;margin-top:14px'><span class='sg-pill' data-at='176.51'>+30 $</span></div></div>", 1)
      .replace("class='sg-bar' data-at='132.20'", "class='sg-bar st'").replace("class='sg-bar' data-at='143.34'", "class='sg-bar st'"))

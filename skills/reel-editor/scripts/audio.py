@@ -153,7 +153,7 @@ def master(video, out, duration, music=None, sfx=(), sfx_dir=None, voice=None, t
         # Studio's sound track. The first piece fades in over 0.6 s and the last out over 1.2 s; around a pause or
         # cut the music drops in 0.1 s and comes back in 0.05 s, so the silence lands as a hit, not a fade.
         # The bed is built into its own file first: splitting an endlessly looped input inside the mix graph spins forever.
-        bed = build_bed(f, music.get("pieces") or 0.0, 0.0, duration, duration, Path(str(out) + ".bed.wav"))
+        bed = build_bed(f, music.get("pieces") or [[0.0, 0.0, duration]], duration, Path(str(out) + ".bed.wav"))
         inputs += ["-i", str(bed)]
         graph.append(f"[{k}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{duration:.3f},volume={gain:.2f}dB[bed0];")
         if music.get("duck", True):

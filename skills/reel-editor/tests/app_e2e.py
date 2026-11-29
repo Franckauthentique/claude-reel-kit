@@ -155,7 +155,7 @@ class Sandbox:
             if t in emph and t not in big:
                 big[t] = w["s"]
         check(set(big) == set(emph), f"the fixture's transcript is missing big words: {set(emph) - set(big)}")
-        edl = {"style": TEST_PACK, "caption_y": 1400, "keep": round(first, 3), round(end, 3),
+        edl = {"style": TEST_PACK, "caption_y": 1400, "keep": [[round(first, 3), round(end, 3)]],
                "beats": [{"start": first, "end": round(first + 3.7, 3), "layout": "full", "html": html}],
                "sfx": [{"at": first, "file": "typing", "gain_db": -5}],
                "emph_at": sorted(round(t, 3) for t in big.values())}

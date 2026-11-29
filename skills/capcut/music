@@ -3,7 +3,7 @@
 DIR="${0:A:h}"
 ACE="$HOME/ACE-Step-1.5"
 PY="$ACE/.venv/bin/python"
- -x "$PY"  || { echo "ACE-Step not installed at $ACE (git clone + uv sync, see SKILL.md)"; exit 1; }
+[[ -x "$PY" ]] || { echo "ACE-Step not installed at $ACE (git clone + uv sync, see SKILL.md)"; exit 1; }
 cmd="$1"; (( $# )) && shift
 case "$cmd" in
   gen) exec "$PY" "$DIR/scripts/music_gen.py" --ace "$ACE" "$@" ;;
